@@ -1,0 +1,184 @@
+# Frigate NVR Configuration for Smart Shelter
+# Connects to 6 IP Cameras, performs AI inference using Google Coral TPU, and publishes events via MQTT.
+
+mqtt:
+  host: localhost
+  port: 1883
+  client_id: shelter_frigate
+  # user: optional_user
+  # password: optional_password
+
+# ── Hardware Accelerators (Google Coral TPU) ──────────────────────────
+detectors:
+  coral:
+    type: edgetpu
+    device: usb # Sử dụng USB Coral (Thay đổi thành pci nếu dùng card M.2 PCIe)
+
+# ── Global Camera Defaults ────────────────────────────────────────────
+cameras:
+  # Cấu hình Camera 1: Cửa ra vào (Ví dụ camera mẫu)
+  camera_cua_ra_vao:
+    enabled: true
+    ffmpeg:
+      inputs:
+        # Luồng Sub-stream (Độ phân giải thấp, 5fps) dùng để phân tích AI nhằm giảm tải CPU
+        - path: rtsp://admin:Password123@192.168.22.201:554/h264Preview_01_sub
+          roles:
+            - detect
+        # Luồng Main-stream (Độ phân giải cao 2K/4K) chỉ dùng để ghi hình lưu trữ bảo vệ SSD
+        - path: rtsp://admin:Password123@192.168.22.201:554/h264Preview_01_main
+          roles:
+            - record
+    detect:
+      enabled: true
+      width: 640
+      height: 480
+      fps: 5
+    record:
+      enabled: true
+      retain:
+        days: 7 # Giữ video trong 7 ngày cục bộ trên SSD biên
+        mode: all
+      events:
+        retain:
+          default: 14 # Giữ video sự kiện báo động trong 14 ngày
+          mode: active_objects
+    objects:
+      track:
+        - person # Theo dõi phát hiện người xâm nhập trái phép
+        - dog
+        - cat
+    
+  # Cấu hình Camera 2: Phòng thiết bị chính (Soi mặt tủ ADS-B/DME/VOR)
+  camera_soi_mat_tu:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: rtsp://admin:Password123@192.168.22.202:554/h264Preview_01_sub
+          roles:
+            - detect
+        - path: rtsp://admin:Password123@192.168.22.202:554/h264Preview_01_main
+          roles:
+            - record
+    detect:
+      enabled: true
+      width: 640
+      height: 480
+      fps: 5
+    record:
+      enabled: true
+      retain:
+        days: 7
+    objects:
+      track:
+        - person
+
+  # Cấu hình Camera 3: Hướng cổng chính ngoại vi (CAM03)
+  camera_ngoai_vi_cong_chinh:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: rtsp://admin:Password123@192.168.22.203:554/h264Preview_01_sub
+          roles:
+            - detect
+        - path: rtsp://admin:Password123@192.168.22.203:554/h264Preview_01_main
+          roles:
+            - record
+    detect:
+      enabled: true
+      width: 640
+      height: 480
+      fps: 5
+    record:
+      enabled: true
+      retain:
+        days: 30 # Ngoại vi lưu trữ 30 ngày liên tục theo quy chuẩn an ninh
+    objects:
+      track:
+        - person
+
+  # Cấu hình Camera 4: Mặt hông trái ngoại vi (CAM04)
+  camera_ngoai_vi_hong_trai:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: rtsp://admin:Password123@192.168.22.204:554/h264Preview_01_sub
+          roles:
+            - detect
+        - path: rtsp://admin:Password123@192.168.22.204:554/h264Preview_01_main
+          roles:
+            - record
+    detect:
+      enabled: true
+      width: 640
+      height: 480
+      fps: 5
+    record:
+      enabled: true
+      retain:
+        days: 30
+    objects:
+      track:
+        - person
+
+  # Cấu hình Camera 5: Mặt hông phải ngoại vi (CAM05)
+  camera_ngoai_vi_hong_phai:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: rtsp://admin:Password123@192.168.22.205:554/h264Preview_01_sub
+          roles:
+            - detect
+        - path: rtsp://admin:Password123@192.168.22.205:554/h264Preview_01_main
+          roles:
+            - record
+    detect:
+      enabled: true
+      width: 640
+      height: 480
+      fps: 5
+    record:
+      enabled: true
+      retain:
+        days: 30
+    objects:
+      track:
+        - person
+
+  # Cấu hình Camera 6: Mặt sau trạm ngoại vi (CAM06)
+  camera_ngoai_vi_mat_sau:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: rtsp://admin:Password123@192.168.22.206:554/h264Preview_01_sub
+          roles:
+            - detect
+        - path: rtsp://admin:Password123@192.168.22.206:554/h264Preview_01_main
+          roles:
+            - record
+    detect:
+      enabled: true
+      width: 640
+      height: 480
+      fps: 5
+    record:
+      enabled: true
+      retain:
+        days: 30
+    objects:
+      track:
+        - person
+
+# ── Global Recording Settings (Nút thắt lưu trữ SSD) ─────────────────
+record:
+  enabled: true
+  retain:
+    days: 7
+    mode: all
+
+# ── Snapshot Settings ─────────────────────────────────────────────────
+snapshots:
+  enabled: true
+  clean_data: true
+  retain:
+    default: 14

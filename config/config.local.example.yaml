@@ -1,0 +1,54 @@
+# Copy this file to config.local.yaml and keep it out of git.
+# Generate password hashes with:
+#   python -B -c "import sys; sys.path.insert(0,'src'); from core.auth import hash_password; print(hash_password('replace-password'))"
+
+mqtt:
+  username: ""
+  password: ""
+
+cameras:
+  - id: "cam01"
+    name: "Main door interior (CAM01)"
+    rtsp: "rtsp://user:password@camera-ip:554/cam/realmonitor?channel=1&subtype=0"
+  - id: "cam02"
+    name: "Equipment rack (CAM02)"
+    rtsp: ""
+  - id: "cam03"
+    name: "Rectifier and battery (CAM03)"
+    rtsp: ""
+  - id: "cam04"
+    name: "Outdoor AC condenser (CAM04)"
+    rtsp: ""
+  - id: "cam05"
+    name: "East perimeter (CAM05)"
+    rtsp: ""
+  - id: "cam06"
+    name: "West perimeter (CAM06)"
+    rtsp: ""
+
+alerts:
+  telegram:
+    enabled: true
+    token: "telegram-bot-token"
+    chat_id: "telegram-chat-id"
+  email:
+    enabled: true
+    recipient: "operator@example.com"
+    smtp_host: "smtp.gmail.com:587"
+
+auth:
+  session_secret: "replace-with-a-long-random-secret"
+  cookie_secure: false
+  accounts:
+    viewer:
+      name: "Viewer"
+      role: "viewer"
+      password_hash: "pbkdf2_sha256$..."
+    technician:
+      name: "Technician"
+      role: "technician"
+      password_hash: "pbkdf2_sha256$..."
+    admin:
+      name: "Admin"
+      role: "admin"
+      password_hash: "pbkdf2_sha256$..."

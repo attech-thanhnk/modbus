@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Shelter SCADA Console</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script defer src="/static/app.js"></script>
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div>
+          <h1>Smart Shelter</h1>
+          <p>Trạm Giám Sát SCADA</p>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="Dashboard sections">
+        <button class="tab-button active" data-tab="overview">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Giám Sát Tổng Quan</span>
+        </button>
+        <button class="tab-button" data-tab="cctv">
+          <i data-lucide="video"></i>
+          <span>Hệ Thống CCTV</span>
+        </button>
+        <button class="tab-button" data-tab="control">
+          <i data-lucide="sliders"></i>
+          <span>Phòng Điều Khiển</span>
+        </button>
+        <button class="tab-button" data-tab="analytics">
+          <i data-lucide="trending-up"></i>
+          <span>Xu Hướng Lịch Sử</span>
+        </button>
+        <button class="tab-button" data-tab="registers">
+          <i data-lucide="database"></i>
+          <span>Bản Đồ Thanh Ghi</span>
+        </button>
+        <button class="tab-button" data-tab="alerts">
+          <i data-lucide="bell"></i>
+          <span>Cài Đặt Cảnh Báo</span>
+        </button>
+      </nav>
+
+      <!-- Sidebar Bottom -->
+      <div class="sidebar-bottom">
+
+        <!-- PLC Connection Status chip -->
+        <div class="plc-status-chip">
+          <span id="side-online-dot" class="dot"></span>
+          <div class="plc-status-text">
+            <strong id="side-status-text">Đang kết nối</strong>
+            <small id="side-status-sub">PLC S7-1200 · 192.168.22.195</small>
+          </div>
+        </div>
+
+        <!-- Operator Account Card -->
+        <div class="operator-profile-card">
+          <div class="profile-info">
+            <div class="profile-avatar" id="profile-avatar">V</div>
+            <div class="profile-text">
+              <strong class="profile-name" id="profile-name">Khách / Viewer</strong>
+              <span class="role-badge" id="role-badge">Chỉ đọc · Chưa xác thực</span>
+            </div>
+          </div>
+          <button id="auth-action-btn" class="auth-btn login">
+            <i id="auth-btn-icon" data-lucide="log-in"></i>
+            <span id="auth-btn-text">Đăng nhập</span>
+          </button>
+        </div>
+
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <!-- Consolidated Notification Stack -->
+      <div class="notification-stack">
+        <!-- PLC Disconnection Warning Banner -->
+        <div id="plc-offline-banner" class="scada-alarm-banner critical" style="display: none;">
+          <div style="display: flex; align-items: center; gap: 16px;">
+            <div class="banner-icon">
+              <i data-lucide="unplug" style="width:20px;height:20px;"></i>
+            </div>
+            <div>
+              <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: var(--red);">MẤT KẾT NỐI VẬT LÝ VỚI PLC S7-1200!</h4>
+              <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted);">Telemetry hiển thị bên dưới là dữ liệu lưu trữ cũ (Ngoại tuyến). Mọi lệnh điều khiển đã bị vô hiệu hóa cho đến khi kết nối được khôi phục.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Critical Top Alarm Banner -->
+        <div id="top-alarm-banner" class="scada-alarm-banner critical" style="display: none;">
+          <div style="display: flex; align-items: center; gap: 16px;">
+            <div class="banner-icon">
+              <i data-lucide="triangle-alert" style="width:20px;height:20px;"></i>
+            </div>
+            <div>
+              <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: var(--red);">CẢNH BÁO NGUY HIỂM: Mất nguồn điện lưới xoay chiều AC!</h4>
+              <p id="alarm-banner-details" style="margin: 4px 0 0; font-size: 13px; color: var(--muted);">Phát hiện lúc 14:23:05 · Đang hoạt động bằng Ắc-quy dự phòng · SOC: 72%</p>
+            </div>
+          </div>
+          <button id="ack-alarm-btn" class="ghost-button" style="border-color: var(--red); color: var(--red); font-weight: 700; min-height: 38px;">✓ Xác nhận đã xem</button>
+        </div>
+
+        <!-- Maintenance Mode Banner -->
+        <div id="maintenance-banner" class="scada-alarm-banner warning" style="display: none;">
+          <div style="display: flex; align-items: center; gap: 16px;">
+            <div class="banner-icon">
+              <i data-lucide="wrench" style="width:20px;height:20px;"></i>
+            </div>
+            <div>
+              <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: var(--amber);">MAINTENANCE MODE ĐANG KÍCH HOẠT</h4>
+              <p id="maintenance-banner-details" style="margin: 4px 0 0; font-size: 13px; color: var(--muted);">Tạm dừng toàn bộ cảnh báo đột nhập cửa ra vào ngoài giờ · Tự động phục hồi về AUTO sau: --:--:--</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="system-path">Smart Shelter / S7-1200 SCADA</p>
+          <h2 id="page-title">Dashboard Tổng Quan</h2>
+        </div>
+        <div class="top-actions">
+          <button id="refresh-btn" class="icon-button" title="Tải lại dữ liệu">⟳</button>
+          <a class="ghost-button" href="/api/export/registers.csv">Xuất CSV</a>
+          <span id="last-sync" class="sync-chip">Cập nhật: --</span>
+        </div>
+      </header>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="overview" class="tab-panel active">
+        <!-- KPI Ribbon / Dải Chỉ Số SCADA HMI -->
+        <div class="kpi-ribbon-grid">
+          <div class="kpi-item-card">
+            <div class="kpi-icon-box" style="background: rgba(16, 185, 129, 0.1); color: var(--green);">
+              <i data-lucide="cpu" style="width:18px;height:18px;"></i>
+            </div>
+            <div>
+              <span class="kpi-label">PLC S7-1200</span>
+              <strong class="kpi-value" style="color: var(--green);" id="kpi-plc-status">Kết nối OK (502)</strong>
+            </div>
+          </div>
+          <div class="kpi-item-card">
+            <div class="kpi-icon-box" style="background: rgba(37, 99, 235, 0.1); color: var(--primary);">
+              <i data-lucide="thermometer" style="width:18px;height:18px;"></i>
+            </div>
+            <div>
+              <span class="kpi-label">Nhiệt Độ Trạm</span>
+              <strong class="kpi-value font-mono" id="kpi-avg-temp">-- °C</strong>
+            </div>
+          </div>
+          <div class="kpi-item-card">
+            <div class="kpi-icon-box" style="background: rgba(245, 158, 11, 0.1); color: var(--amber);">
+              <i data-lucide="zap" style="width:18px;height:18px;"></i>
+            </div>
+            <div>
+              <span class="kpi-label">Nguồn &amp; Ắc-quy</span>
+              <strong class="kpi-value" style="color: var(--amber);" id="kpi-battery-soc">-- % (Nạp bình)</strong>
+            </div>
+          </div>
+          <div class="kpi-item-card">
+            <div class="kpi-icon-box" style="background: rgba(239, 68, 68, 0.1); color: var(--red);">
+              <i data-lucide="triangle-alert" style="width:18px;height:18px;"></i>
+            </div>
+            <div>
+              <span class="kpi-label">Sự Cố Trạm</span>
+              <strong class="kpi-value" style="color: var(--green);" id="kpi-alarm-count">0 Cảnh Báo</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overview Grid -->
+        <div class="overview-grid-columns">
+
+          <!-- Card 1: Khí Hậu & Môi Trường -->
+          <article class="plc-card">
+            <div class="plc-line" style="border-bottom: 1px solid var(--line); padding-bottom: 10px;">
+              <span style="font-weight: 700; color: var(--muted); text-transform: uppercase; font-size: 12px; letter-spacing: 0.05em;">Khí Hậu Trong Shelter (TT01)</span>
+              <strong class="online" style="background: rgba(16, 185, 129, 0.08); color: var(--green);">Bình thường</strong>
+            </div>
+
+            <!-- Side-by-Side Temp & Humidity Highlight -->
+            <div class="temp-humid-highlight">
+              <div class="value-box temp">
+                <span style="display: block; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase;">Nhiệt độ</span>
+                <div>
+                  <strong id="indoor-temp" class="font-mono">--</strong>
+                  <span>°C</span>
+                </div>
+              </div>
+              <div class="divider-line"></div>
+              <div class="value-box humid">
+                <span style="display: block; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase;">Độ ẩm RH</span>
+                <div>
+                  <strong id="indoor-humidity" class="font-mono">--</strong>
+                  <span>%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Environmental Sensor Feeds -->
+            <div id="env-container" class="environmental-data-box">
+              <!-- Rendered dynamically via app.js -->
+            </div>
+          </article>
+
+          <!-- Card 2: Nguồn Điện & Ắc-Quy -->
+          <article class="plc-card">
+            <div class="plc-line" style="border-bottom: 1px solid var(--line); padding-bottom: 10px;">
+              <span style="font-weight: 700; color: var(--muted); text-transform: uppercase; font-size: 12px; letter-spacing: 0.05em;">Hệ Thống Nguồn Điện</span>
+              <strong id="ac-grid-status" class="online" style="background: rgba(16, 185, 129, 0.08); color: var(--green);">Điện lưới OK</strong>
+            </div>
+
+            <!-- Power Grid Telemetry -->
+            <div class="rectifiers-grid">
+              <div class="rectifier-card">
+                <span style="display:block; font-size:10px; color:var(--muted); text-transform:uppercase;">Rectifier #1</span>
+                <strong id="rectifier1-val" class="font-mono">53.2 VDC</strong>
+              </div>
+              <div class="rectifier-card">
+                <span style="display:block; font-size:10px; color:var(--muted); text-transform:uppercase;">Rectifier #2</span>
+                <strong id="rectifier2-val" class="font-mono" style="color:var(--muted);">Standby</strong>
+              </div>
+            </div>
+
+            <!-- Battery SOC Meter -->
+            <div class="battery-meter-container">
+              <div class="battery-meter-header">
+                <span>Dung lượng Ắc-quy:</span>
+                <span id="battery-soc-label" style="color: var(--green);">72% / 48.1 V</span>
+              </div>
+              <div class="battery-meter-track">
+                <div id="battery-soc-bar" class="battery-meter-fill" style="width: 72%;"></div>
+              </div>
+            </div>
+
+            <!-- Estimated Backup Runtime highlight card -->
+            <div class="backup-runtime-card">
+              <span>Thời Gian Dự Phòng Ước Tính</span>
+              <strong id="battery-runtime" class="font-mono">3h 42m</strong>
+              <small id="battery-discharge">Dòng xả hiện tại: 3.2A · Nhiệt độ bình: 31°C</small>
+            </div>
+          </article>
+
+          <!-- Card 3: Camera CCTV Trực Tiếp -->
+          <article class="plc-card" style="padding: 20px; display: flex; flex-direction: column;">
+            <div class="plc-line" style="border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 0;">
+              <span id="cctv-main-title" style="font-weight: 700; color: var(--muted); text-transform: uppercase; font-size: 12px; letter-spacing: 0.05em;">Cửa ra vào chính (CAM01)</span>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span class="sync-chip" style="min-height: 24px; font-size:10px; color: var(--cyan); border-color: rgba(46, 233, 255, 0.45); background: rgba(46, 233, 255, 0.05);">PHÂN TÍCH CHUYỂN ĐỘNG</span>
+                <button id="zoom-camera-btn" class="icon-button" style="width:26px; height:26px; border-radius:4px; box-shadow:none; padding:0; display:inline-flex; align-items:center; justify-content:center;" title="Phóng to toàn màn hình"><i data-lucide="maximize-2" style="width:13px;height:13px;"></i></button>
+              </div>
+            </div>
+
+            <div id="cctv-container-trigger" data-active-cam="cam01" style="width:100%; aspect-ratio: 16/9; background:#000; border-radius: var(--radius-md); overflow:hidden; border: 1px solid var(--line); position: relative; cursor: zoom-in;" title="Click để xem phóng to HD">
+              <img id="cctv-main-image" src="/api/camera/stream?id=cam01" style="width:100%; height:100%; object-fit: cover;" alt="CCTV Camera">
+              <div id="cctv-main-caption" style="position: absolute; bottom: 8px; left: 8px; background: rgba(15,23,42,0.8); color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-family:'JetBrains Mono', monospace;">Góc nhìn: Cửa ra vào</div>
+            </div>
+
+            <!-- Quick Switcher Caps -->
+            <div id="cctv-quick-switcher" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;">
+              <button class="cctv-quick-tag active" data-cam-id="cam01">CAM01</button>
+              <button class="cctv-quick-tag" data-cam-id="cam02">CAM02</button>
+              <button class="cctv-quick-tag" data-cam-id="cam03">CAM03</button>
+              <button class="cctv-quick-tag" data-cam-id="cam04">CAM04</button>
+              <button class="cctv-quick-tag" data-cam-id="cam05">CAM05</button>
+              <button class="cctv-quick-tag" data-cam-id="cam06">CAM06</button>
+            </div>
+
+            <!-- Live Ping Monitoring Grid -->
+            <div style="display: flex; align-items: center; justify-content: space-between; font-size: 11px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: auto; flex-wrap: wrap; gap: 8px;">
+              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <span style="display:inline-flex; align-items:center; gap:4px; font-weight: 600;" id="ping-router-status">
+                  <span class="dot" style="width:7px; height:7px; box-shadow:none; background:#94a3b8;"></span>Router
+                </span>
+                <span style="display:inline-flex; align-items:center; gap:4px; font-weight: 600;" id="ping-switch-status">
+                  <span class="dot" style="width:7px; height:7px; box-shadow:none; background:#94a3b8;"></span>Switch PoE
+                </span>
+                <span style="display:inline-flex; align-items:center; gap:4px; font-weight: 600;" id="ping-nav-status">
+                  <span class="dot" style="width:7px; height:7px; box-shadow:none; background:#94a3b8;"></span>ADS-B/DME
+                </span>
+              </div>
+              <strong style="color: var(--green); font-size: 10px; text-transform: uppercase;">Đang truyền hình ảnh</strong>
+            </div>
+          </article>
+        </div>
+
+        <!-- Safety, Security & Active Equipment list -->
+        <div class="bottom-hmi-split">
+          <!-- Left side: An ninh An toàn trạm -->
+          <div class="tool-panel">
+            <div class="section-line compact" style="margin-top:0;">
+              <h3>An Ninh &amp; An Toàn Trạm</h3>
+              <span>Thời gian thực (Modbus)</span>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 12px; padding-top: 8px;">
+              <!-- Cửa chính DR01 -->
+              <div style="display:flex; align-items:center; justify-content:space-between; border: 1px solid var(--line); padding: 12px; border-radius: var(--radius-md); background:rgba(255,255,255,0.4);">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="font-size:18px; display:grid; place-items:center; width:24px; height:24px; color:var(--primary);"><i data-lucide="door-closed" style="width:18px;height:18px;"></i></span>
+                  <div>
+                    <strong style="display:block; font-size:13.5px;">Cửa chính trạm (DR01)</strong>
+                    <small id="door-details" style="color:var(--muted); font-size:11.5px;">Địa chỉ 10 · Giám sát đột nhập</small>
+                  </div>
+                </div>
+                <span id="door-badge" style="font-size:11.5px; font-weight:700; background:rgba(148,163,184,0.1); color:var(--muted); padding:4px 10px; border-radius:12px;">ĐÓNG</span>
+              </div>
+
+              <!-- Cảm biến khói SM01 -->
+              <div style="display:flex; align-items:center; justify-content:space-between; border: 1px solid var(--line); padding: 12px; border-radius: var(--radius-md); background:rgba(255,255,255,0.4);">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span style="font-size:18px; display:grid; place-items:center; width:24px; height:24px; color:var(--amber);"><i data-lucide="flame" style="width:18px;height:18px;"></i></span>
+                  <div>
+                    <strong style="display:block; font-size:13.5px;">Cảm biến khói phòng (SM01)</strong>
+                    <small id="smoke-details" style="color:var(--muted); font-size:11.5px;">Địa chỉ 12 · Alerts cháy</small>
+                  </div>
+                </div>
+                <span id="smoke-badge" style="font-size:11.5px; font-weight:700; background:rgba(148,163,184,0.1); color:var(--muted); padding:4px 10px; border-radius:12px;">AN TOÀN</span>
+              </div>
+
+              <!-- Rò nước WL01 -->
+              <div style="display:flex; align-items:center; justify-content:space-between; border: 1px solid var(--line); padding: 12px; border-radius: var(--radius-md); background:rgba(255,255,255,0.4);">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span
+                    style="font-size:18px; display:grid; place-items:center; width:24px; height:24px; color:var(--cyan);"><i
+                      data-lucide="droplet" style="width:18px;height:18px;"></i></span>
+                  <div>
+                    <strong style="display:block; font-size:13.5px;">Rò rỉ nước dàn lạnh (WL01)</strong>
+                    <small id="leak-details" style="color:var(--muted); font-size:11.5px;">Địa chỉ 11 · Phát hiện rò
+                      nước</small>
+                  </div>
+                </div>
+                <span id="leak-badge"
+                  style="font-size:11.5px; font-weight:700; background:rgba(148,163,184,0.1); color:var(--muted); padding:4px 10px; border-radius:12px;">BÌNH
+                  THƯỜNG</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right side: Thiết bị đang chạy -->
+          <div class="tool-panel">
+            <div class="section-line compact" style="margin-top:0;">
+              <h3>Trạng Thái Thiết Bị Vận Hành</h3>
+              <span id="active-devices-summary">--</span>
+            </div>
+
+            <div id="shelter-device-grid" class="device-grid">
+              <!-- Rendered dynamically via app.js -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: CCTV SYSTEM (6 CHANNEL Grid Wall) -->
+      <section id="cctv" class="tab-panel">
+        <div class="tool-panel"
+          style="margin-bottom: 24px; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg);">
+          <div>
+            <h3 style="margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; color: var(--text);">Hệ
+              Thống CCTV Giám Sát An Ninh (6 Kênh)</h3>
+            <p style="margin: 4px 0 0; font-size: 12.5px; color: var(--muted);">Luồng camera an ninh thời gian thực đồng bộ cảm biến trạm Smart Shelter</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <span class="sync-chip"
+              style="color: var(--green); border-color: rgba(16, 185, 129, 0.3); background: rgba(16, 185, 129, 0.05); font-weight: 700; font-size: 11px;"><span
+                class="dot online" style="width:7px; height:7px; margin-right:6px; box-shadow:none;"></span>6 KÊNH HOẠT
+              ĐỘNG</span>
+          </div>
+        </div>
+
+        <div id="cctv-grid-container"
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px; margin-bottom: 28px;">
+          <!-- Camera cards will be dynamically rendered here from config -->
+        </div>
+
+        <!-- Event Gallery Section -->
+        <div class="tool-panel"
+          style="margin-top: 28px; padding: 20px 24px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg);">
+          <div class="section-line compact"
+            style="margin-top:0; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 16px;">
+            <div>
+              <h3 style="margin: 0; font-size: 16px; font-weight: 800; color: var(--text);">Thư Viện Ảnh Sự Kiện &amp; An Ninh (Event Gallery)</h3>
+              <p style="margin: 4px 0 0; font-size:12px; color:var(--muted);">Nhật ký hình ảnh sự cố an ninh, chuyển động và phát hiện đột nhập ngoài giờ hành chính</p>
+            </div>
+            <span class="sync-chip"
+              style="font-size:10px; color:var(--primary); border-color:rgba(37,99,235,0.3); background:rgba(37,99,235,0.05);">TỰ ĐỘNG LƯU TRỮ NVMe</span>
+          </div>
+          <div id="event-gallery-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CONTROL ROOM -->
+      <section id="control" class="tab-panel">
+        <div class="control-layout">
+
+          <!-- Column 1: Thiết Bị Cốt Lõi -->
+          <div class="tool-panel">
+            <div class="section-line compact" style="margin-top:0;">
+              <h3>Hệ Thống Điều Hòa Không Khí</h3>
+              <span>Trạng thái điều khiển</span>
+            </div>
+            <div class="control-stack" id="ac-switches-stack" style="gap:16px;">
+              <!-- Populated dynamically via app.js -->
+            </div>
+
+            <div class="section-line compact" style="margin-top:24px;">
+              <h3>Hệ Thống Quạt & Bơm</h3>
+              <span>Trạng thái điều khiển</span>
+            </div>
+            <div class="control-stack" id="aux-switches-stack" style="gap:16px;">
+              <!-- Populated dynamically via app.js -->
+            </div>
+          </div>
+
+          <!-- Column 2: Settings cài đặt ngưỡng & Chế độ bảo trì -->
+          <div class="tool-panel">
+            <div class="section-line compact" style="margin-top:0;">
+              <h3>Ngưỡng Tự Động Thiết Bị</h3>
+              <span>Settings trên PLC</span>
+            </div>
+
+            <div class="control-stack" id="shelter-threshold-controls" style="gap:14px;">
+              <!-- Populated dynamically via app.js -->
+            </div>
+
+            <!-- Maintenance Mode & Watchdog status -->
+            <div class="section-line compact" style="margin-top:24px;">
+              <h3>Chế Độ Bảo Trì & Reset Cứng</h3>
+              <span>Kỹ thuật viên / Admin</span>
+            </div>
+
+            <div
+              style="border: 1px solid var(--line); border-radius: var(--radius-md); padding: 14px; background: rgba(255,255,255,0.4); display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+              <div>
+                <strong style="display:block; font-size:14px;">Kích hoạt Chế độ Maintenance</strong>
+                <small style="color:var(--muted); font-size:11.5px;">Bypass cảnh báo đột nhập trong 1h</small>
+              </div>
+              <button id="maintenance-mode-btn" class="ghost-button"
+                style="min-height:34px; padding:0 12px; font-weight:700; border-color:var(--primary); color:var(--primary);">BẬT
+                BẢO TRÌ</button>
+            </div>
+
+            <div
+              style="border: 1px solid var(--line); border-radius: var(--radius-md); padding: 14px; background: rgba(255,255,255,0.4); display: flex; align-items: center; justify-content: space-between;">
+              <div>
+                <strong style="display:block; font-size:14px;">Reset Cứng Thiết Bị Mạng (Watchdog)</strong>
+                <small style="color:var(--muted); font-size:11.5px;">Power Cycle cổng POE Switch qua relay</small>
+              </div>
+              <button id="watchdog-reboot-btn" class="ghost-button"
+                style="min-height:34px; padding:0 12px; font-weight:700; border-color:var(--red); color:var(--red);">RESET
+                ROUTER</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="command-bar"
+          style="margin-top: 24px; padding: 16px 24px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--panel); display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow-sm);">
+          <span id="control-lock-state" style="font-weight: 600; color: var(--muted); font-size: 14px;">Control
+            locked</span>
+          <button id="apply-control-btn" class="primary-button"
+            style="min-height: 40px; min-width: 140px; font-size: 14px;">Ghi thay đổi</button>
+        </div>
+      </section>
+
+      <!-- TAB 3: ANALYTICS -->
+      <section id="analytics" class="tab-panel">
+        <div class="analytics-head">
+          <div class="segmented" role="group" aria-label="Time range">
+            <button class="range-button active" data-range="1h">1 giờ</button>
+            <button class="range-button" data-range="24h">24 giờ</button>
+            <button class="range-button" data-range="7d">7 ngày</button>
+          </div>
+          <button id="export-history-btn" class="ghost-button">Xuất CSV</button>
+        </div>
+        <div class="chart-panel">
+          <canvas id="history-chart" width="1200" height="420"></canvas>
+        </div>
+        <div id="series-picker" class="series-picker"></div>
+      </section>
+
+      <!-- TAB 4: REGISTERS -->
+      <section id="registers" class="tab-panel">
+        <div class="table-toolbar">
+          <input id="register-search" class="search-input" type="search" placeholder="Tìm theo địa chỉ hoặc tên">
+          <select id="register-group-filter" class="select-input">
+            <option value="">Tất cả nhóm</option>
+            <option value="sensor">Cảm biến (0-84)</option>
+            <option value="control">Điều khiển (85-119)</option>
+            <option value="threshold">Ngưỡng cài đặt (120-135)</option>
+          </select>
+          <span id="register-count">0 / 136</span>
+        </div>
+        <div class="table-frame">
+          <table>
+            <thead>
+              <tr>
+                <th>Addr</th>
+                <th>Tên chức năng</th>
+                <th>Raw</th>
+                <th>Scaled</th>
+                <th>Unit</th>
+                <th>Access</th>
+                <th>Updated</th>
+              </tr>
+            </thead>
+            <tbody id="register-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 5: ALERTS CONFIG -->
+      <section id="alerts" class="tab-panel">
+        <!-- Premium Header Banner -->
+        <div class="tool-panel"
+          style="margin-bottom: 24px; padding: 24px; background: linear-gradient(135deg, rgba(37, 99, 235, 0.05) 0%, rgba(14, 165, 233, 0.05) 100%); border: 1px solid var(--line); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: space-between; gap: 20px; box-shadow: var(--shadow-sm);">
+          <div style="display: flex; align-items: center; gap: 16px;">
+            <div
+              style="width: 48px; height: 48px; border-radius: 50%; background: rgba(37, 99, 235, 0.1); color: var(--primary); display: grid; place-items: center; font-weight: 800;">
+              <i data-lucide="bell-ring" style="width:22px;height:22px; animation: pulse 2s infinite;"></i></div>
+            <div>
+              <h3 style="margin: 0; font-size: 18px; font-weight: 800; color: var(--text);">Cài Đặt &amp; Giám Sát Cảnh
+                Báo Trạm</h3>
+              <p style="margin: 4px 0 0; font-size: 13px; color: var(--muted);">Thiết lập phân luồng cảnh báo số và theo
+                dõi tức thời trạng thái sức khỏe cảm biến phòng máy</p>
+            </div>
+          </div>
+          <span class="sync-chip"
+            style="color: var(--cyan); border-color: rgba(14, 165, 233, 0.3); background: rgba(14, 165, 233, 0.05); font-weight: 700; font-size: 11px;">GIÁM
+            SÁT 24/7</span>
+        </div>
+
+        <div class="alerts-layout" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+
+          <!-- Column 1: Config Channels -->
+          <div style="display: flex; flex-direction: column; gap: 24px;">
+            <!-- Card 1: Telegram Bot Alert -->
+            <div class="tool-panel" style="display: flex; flex-direction: column; gap: 16px;">
+              <div
+                style="display:flex; align-items:center; gap:12px; border-bottom: 1px solid var(--line); padding-bottom: 12px;">
+                <div
+                  style="width: 36px; height: 36px; border-radius: var(--radius-md); background: rgba(14, 165, 233, 0.1); color: var(--cyan); display: grid; place-items: center;">
+                  <i data-lucide="send" style="width:18px;height:18px;"></i></div>
+                <div>
+                  <h3 style="margin: 0; font-size: 15px; font-weight: 800; color: var(--text);">Cảnh Báo Tự Động
+                    Telegram</h3>
+                  <span style="font-size: 11px; color: var(--muted);">Gửi tin nhắn và ảnh chụp camera biên qua Telegram
+                    Bot</span>
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:14px;">
+                <label class="field-label" style="font-family:'Inter';">
+                  Mã Token Bot Telegram (HTTP API)
+                  <input type="password" id="alert-tg-token" class="search-input"
+                    placeholder="nhập bot token từ BotFather..."
+                    style="font-family:'JetBrains Mono', monospace; font-size:12.5px;">
+                </label>
+                <label class="field-label" style="font-family:'Inter';">
+                  Chat ID Nhóm / Cá Nhân
+                  <input type="text" id="alert-tg-chatid" class="search-input"
+                    placeholder="nhập ID chat hoặc ID nhóm (ví dụ: -100...)"
+                    style="font-family:'JetBrains Mono', monospace; font-size:12.5px;">
+                </label>
+                <div style="display:flex; gap:12px; margin-top:8px;">
+                  <button id="test-tg-btn" class="ghost-button"
+                    style="flex:1; min-height:38px; font-size:13px; font-weight:700;"><i data-lucide="send"
+                      style="width:14px; height:14px; margin-right:6px;"></i>Gửi tin test</button>
+                  <button id="save-tg-btn" class="primary-button"
+                    style="flex:1; min-height:38px; font-size:13px; font-weight:700;"><i data-lucide="save"
+                      style="width:14px; height:14px; margin-right:6px;"></i>Lưu cấu hình</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2: Email SMTP Alerts -->
+            <div class="tool-panel" style="display: flex; flex-direction: column; gap: 16px;">
+              <div
+                style="display:flex; align-items:center; gap:12px; border-bottom: 1px solid var(--line); padding-bottom: 12px;">
+                <div
+                  style="width: 36px; height: 36px; border-radius: var(--radius-md); background: rgba(37, 99, 235, 0.1); color: var(--primary); display: grid; place-items: center;">
+                  <i data-lucide="mail" style="width:18px;height:18px;"></i></div>
+                <div>
+                  <h3 style="margin: 0; font-size: 15px; font-weight: 800; color: var(--text);">Cảnh Báo Email SMTP</h3>
+                  <span style="font-size: 11px; color: var(--muted);">Gửi cảnh báo đính kèm ảnh CCTV sự cố qua hòm thư
+                  điện tử</span>
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:14px;">
+                <label class="field-label" style="font-family:'Inter';">
+                  Địa Chỉ Máy Chủ SMTP (Host & Port)
+                  <input type="text" id="alert-email-host" class="search-input" placeholder="smtp.gmail.com:587"
+                    style="font-family:'JetBrains Mono', monospace; font-size:12.5px;">
+                </label>
+                <label class="field-label" style="font-family:'Inter';">
+                  Hòm Thư Nhận Cảnh Báo (Recipient)
+                  <input type="email" id="alert-email-recipient" class="search-input" placeholder="admin@example.com"
+                    style="font-family:'JetBrains Mono', monospace; font-size:12.5px;">
+                </label>
+                <div style="display:flex; gap:12px; margin-top:8px;">
+                  <button id="test-email-btn" class="ghost-button"
+                    style="flex:1; min-height:38px; font-size:13px; font-weight:700;"><i data-lucide="mail"
+                      style="width:14px; height:14px; margin-right:6px;"></i>Gửi email test</button>
+                  <button id="save-email-btn" class="primary-button"
+                    style="flex:1; min-height:38px; font-size:13px; font-weight:700;"><i data-lucide="save"
+                      style="width:14px; height:14px; margin-right:6px;"></i>Lưu cấu hình</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 2: Health Monitoring -->
+          <div style="display: flex; flex-direction: column; gap: 24px;">
+            <!-- Card 3: Sensor & Hardware Health -->
+            <div class="tool-panel" style="display: flex; flex-direction: column; gap: 16px; flex-grow: 1;">
+              <div
+                style="display:flex; align-items:center; justify-content:space-between; border-bottom: 1px solid var(--line); padding-bottom: 12px;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <div
+                    style="width: 36px; height: 36px; border-radius: var(--radius-md); background: rgba(16, 185, 129, 0.1); color: var(--green); display: grid; place-items: center;">
+                    <i data-lucide="activity" style="width:18px;height:18px;"></i></div>
+                  <div>
+                    <h3 style="margin: 0; font-size: 15px; font-weight: 800; color: var(--text);">Sức Khỏe Cảm Biến
+                      &amp; Thiết Bị</h3>
+                    <span style="font-size: 11px; color: var(--muted);">Trạng thái kết nối vật lý và đo lường của cảm
+                      biến</span>
+                  </div>
+                </div>
+                <span id="sensor-health-summary" class="sync-chip"
+                  style="min-height:28px; padding:0 8px; font-size:10px; font-weight:700; color:var(--green); border-color:rgba(16, 185, 129, 0.2); background:rgba(16, 185, 129, 0.03);">ĐANG
+                  TẢI...</span>
+              </div>
+              <div id="sensor-health-list" class="health-list"
+                style="max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px;">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+
+            <!-- Card 4: Active Alarms -->
+            <div class="tool-panel" style="display: flex; flex-direction: column; gap: 16px; flex-grow: 1;">
+              <div
+                style="display:flex; align-items:center; justify-content:space-between; border-bottom: 1px solid var(--line); padding-bottom: 12px;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <div
+                    style="width: 36px; height: 36px; border-radius: var(--radius-md); background: rgba(239, 68, 68, 0.1); color: var(--red); display: grid; place-items: center;">
+                    <i data-lucide="bell" style="width:18px;height:18px;"></i></div>
+                  <div>
+                    <h3 style="margin: 0; font-size: 15px; font-weight: 800; color: var(--text);">Cảnh Báo Đang Hoạt
+                      Động</h3>
+                    <span style="font-size: 11px; color: var(--muted);">Danh sách sự cố chưa được xác nhận tại
+                      trạm</span>
+                  </div>
+                </div>
+                <span id="active-alarm-summary" class="sync-chip"
+                  style="min-height:28px; padding:0 8px; font-size:10px; font-weight:700; color:var(--red); border-color:rgba(239, 68, 68, 0.2); background:rgba(239, 68, 68, 0.03);">0
+                  ACTIVE</span>
+              </div>
+              <div id="active-alarm-list" class="health-list"
+                style="max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px;">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+  </div>
+
+
+  <!-- Standard Staged Confirm Modal -->
+  <div id="confirm-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Xác nhận thay đổi cấu hình</h3>
+        <button id="modal-close" class="icon-button">×</button>
+      </div>
+      <p id="modal-copy">Bạn có chắc chắn muốn ghi các lệnh điều khiển này xuống trạm PLC S7-1200?</p>
+      <div id="modal-changes" class="modal-changes"></div>
+      <div class="modal-actions">
+        <button id="modal-cancel" class="ghost-button">Hủy</button>
+        <button id="modal-confirm" class="primary-button">Xác nhận ghi</button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- High-Definition CCTV Zoom Modal -->
+  <div id="camera-modal" class="modal-backdrop hidden" style="background: rgba(15, 23, 42, 0.95); z-index: 9999;">
+    <div class="modal"
+      style="width: 90vw !important; max-width: 1200px !important; background: #0b0f19; border: 1px solid rgba(255,255,255,0.1); padding: 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);">
+      <div class="modal-head"
+        style="margin-bottom: 0; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h3 style="color: #fff; margin: 0; font-size: 16px; font-family:'Segoe UI', sans-serif;">GIÁM SÁT AN NINH
+            PHÓNG TO — CAM01</h3>
+          <span
+            style="font-size: 11.5px; color: rgba(255,255,255,0.5); font-family:'JetBrains Mono', monospace; display: block; margin-top: 4px;">IP
+            trạm: 192.168.1.108 · Bộ phân tích chuyển động: Đang hoạt động</span>
+        </div>
+        <button id="camera-modal-close" class="icon-button"
+          style="background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.15); color: #fff; width: 32px; height: 32px; font-size: 18px; display: grid; place-items: center;">×</button>
+      </div>
+
+      <div
+        style="width: 100%; aspect-ratio: 16/9; background: #000; border-radius: var(--radius-md); overflow: hidden; border: 1px solid rgba(255,255,255,0.1); position: relative;">
+        <!-- Large Zoomed Live Stream -->
+        <img id="camera-modal-stream" src="" style="width: 100%; height: 100%; object-fit: contain;"
+          alt="CCTV Camera Zoomed">
+
+        <!-- Live motion stats overlays -->
+        <div
+          style="position: absolute; top: 16px; left: 16px; background: rgba(0,0,0,0.75); border: 1px solid rgba(16, 185, 129, 0.4); color: var(--green); padding: 6px 12px; border-radius: 6px; font-size: 12px; font-family:'JetBrains Mono', monospace; font-weight:700;">
+          MOTION ANALYSIS: ACTIVE
+        </div>
+
+        <div
+          style="position: absolute; bottom: 16px; right: 16px; background: rgba(0,0,0,0.75); color: #fff; padding: 8px 12px; border-radius: 6px; font-size: 11.5px; font-family:'JetBrains Mono', monospace; line-height: 1.5; text-align: left; border: 1px solid rgba(255,255,255,0.15);">
+          Độ phân giải: 1920x1080 (Full HD)<br>
+          Băng thông: 4.5 Mbps · 25 fps<br>
+          Góc quét: Cửa vào chính trạm Shelter
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Secure Login Modal ──────────────────────────────────────── -->
+  <div id="login-modal" class="login-backdrop hidden">
+    <div class="login-card">
+      <div class="login-logo">
+        <i data-lucide="shield-check" style="width:28px;height:28px;"></i>
+      </div>
+      <h2 class="login-title">Xác thực Vận hành</h2>
+      <p class="login-subtitle">Nhập thông tin tài khoản để truy cập hệ thống điều khiển</p>
+
+      <form id="login-form" autocomplete="off">
+        <div style="margin-bottom: 14px; text-align: left;">
+          <label style="display:block; font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;" for="login-username-input">Tên đăng nhập</label>
+          <input type="text" id="login-username-input" class="search-input"
+            style="width:100%; box-sizing:border-box;"
+            placeholder="technician / admin"
+            autocomplete="username" required>
+        </div>
+        <div style="margin-bottom: 20px; text-align: left;">
+          <label style="display:block; font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;" for="login-password-input">Mật khẩu</label>
+          <input type="password" id="login-password-input" class="search-input"
+            style="width:100%; box-sizing:border-box;"
+            placeholder="••••••••"
+            autocomplete="current-password" required>
+        </div>
+
+        <div id="login-error" style="display:none; background:rgba(239,68,68,0.08); border:1px solid var(--red); border-radius:6px; padding:10px 14px; margin-bottom:16px; font-size:13px; color:var(--red); text-align:left;">
+          <strong>Lỗi xác thực:</strong> Tên đăng nhập hoặc mật khẩu không đúng.
+        </div>
+
+        <button type="submit" class="primary-button" style="width:100%; font-size:14px; padding:12px;">
+          <i data-lucide="log-in" style="width:16px;height:16px;"></i>
+          Đăng nhập hệ thống
+        </button>
+      </form>
+
+      <p style="margin-top:18px; font-size:12px; color:var(--muted);">
+        Hệ thống Giám sát Trạm Shelter · Truy cập có kiểm soát
+      </p>
+    </div>
+  </div>
+
+</body>
+
+</html>

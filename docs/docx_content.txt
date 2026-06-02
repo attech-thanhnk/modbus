@@ -1,0 +1,1041 @@
+Đề xuất giải pháp Shelter thông minh
+Hệ thống giám sát và điều khiển từ xa cho trạm thiết bị dẫn đường hàng không (Chi tiết kỹ thuật) 
+1. Tổng quan hệ thống
+Tài liệu này mô tả yêu cầu kỹ thuật và kiến trúc của hệ thống giám sát – điều khiển từ xa dành cho mô hình Shelter thông minh phục vụ các trạm thiết bị dẫn đường hàng không (ADS-B, DME, VOR). Các shelter này vận hành 24/7, không bố trí nhân sự trực thường xuyên, đặt trong khu bay hoặc khu vực sân bay với yêu cầu độ liên tục và an toàn cao.
+Phạm vi áp dụng: Hệ thống áp dụng cho shelter đơn lẻ hoặc chuỗi shelter phân tán, bao gồm toàn bộ thiết bị bên trong và ngoài shelter: hệ thống nguồn điện, thiết bị thu phát dẫn đường (ADS-B / DME / VOR), điều hòa, chiếu sáng, cảm biến môi trường và an ninh.
+Mục tiêu kỹ thuật:
+Giám sát liên tục toàn bộ thông số vận hành theo thời gian thực
+Điều khiển thiết bị phụ trợ từ xa, không cần can thiệp tại chỗ trong tình huống thông thường
+Phát hiện và cảnh báo bất thường trong vòng dưới 60 giây kể từ khi xảy ra sự kiện
+Duy trì hoạt động cục bộ liên tục kể cả khi đường kết nối về trung tâm gián đoạn
+Lưu trữ lịch sử vận hành tối thiểu 90 ngày
+2. Yêu cầu hệ thống
+2.1 Yêu cầu chức năng
+STT
+Chức năng
+Mô tả
+F01
+Giám sát môi trường
+Đo và hiển thị nhiệt độ, độ ẩm bên trong, ngoài shelter theo thời gian thực
+F02
+Điều khiển điều hòa
+Bật/tắt, điều khiển và theo dõi trạng thái 02 máy điều hòa theo ngưỡng nhiệt độ cài đặt
+F03
+Điều khiển máy hút ẩm
+Bật/tắt theo ngưỡng độ ẩm cài đặt
+F04
+Điều khiển đèn chiếu sáng
+Bật/tắt đèn từ xa phục vụ bảo trì và an ninh
+F05
+Giám sát cửa ra vào
+Phát hiện và ghi nhận sự kiện mở/đóng cửa; cảnh báo khi mở ngoài lịch trình; trigger camera ghi hình
+F06
+Giám sát camera
+Xem hình ảnh trực tiếp và lưu trữ từ camera bố trí trong và ngoài shelter
+F07
+Giám sát nguồn điện
+Theo dõi trạng thái điện lưới, mức ắc-quy dự phòng
+F08
+Giám sát thiết bị
+Theo dõi trạng thái hoạt động các thiết bị qua SNMP
+F09
+Cảnh báo và thông báo
+Gửi cảnh báo tức thời qua Telegram/Zalo/Email khi phát hiện bất thường, kèm ảnh snapshot
+F10
+Điều khiển và giám sát từ xa
+Truy cập, xem trạng thái và điều khiển thiết bị qua giao diện web từ máy tính hoặc trình duyệt di động
+F11
+Lưu trữ lịch sử
+Ghi nhật ký tất cả sự kiện, thông số vận hành và thao tác điều khiển
+2.2 Yêu cầu phi chức năng 
+Độ khả dụng: Hệ thống giám sát hoạt động liên tục 24/7. Khi mất kết nối Internet, IPC tại shelter tiếp tục thu thập dữ liệu và thực thi tự động theo kịch bản cài đặt.
+Thời gian phát hiện cảnh báo: Dưới 60 giây kể từ khi xảy ra sự kiện.
+Bảo mật: Toàn bộ kết nối từ xa qua kênh mã hóa (VPN); phân quyền người dùng theo 3 cấp (Viewer / Technician / Admin).
+Không can nhiễu: Phần cứng và phương thức kết nối không gây nhiễu điện từ (EMI) đến thiết bị dẫn đường hàng không trong shelter.(mục này khó đo xác định)
+Nhật ký: Mọi thao tác điều khiển từ xa được ghi log với timestamp và định danh người thực hiện.
+Lưu trữ dữ liệu: Tối thiểu 90 ngày lịch sử thông số và sự kiện.
+Kết nối về trung tâm — hỗ trợ đa đường truyền:
+Loại kết nối
+Vai trò
+Cáp quang, LAN
+Kết nối chính (primary)
+Radio link
+Kết nối dự phòng (secondary, tùy chọn)
+4G / LTE
+Kết nối khẩn cấp (tertiary, tùy chọn)
+Hệ thống tự động chuyển đổi giữa các đường kết nối khi có sự cố nếu có nhiều hơn 1 loại kết nối (failover).
+3. Kiến trúc hệ thống
+Hệ thống được tổ chức theo 4 lớp logic, từ thiết bị vật lý tại shelter đến trung tâm giám sát từ xa.
+3.1 Lớp thiết bị tại shelter (Field Layer)
+Gồm toàn bộ phần cứng cảm biến, camera và đầu chấp hành được lắp đặt trực tiếp tại shelter:
+Cảm biến nhiệt độ / độ ẩm trong phòng (Modbus RTU)
+Cảm biến nhiệt độ cửa gió AC#1, AC#2 (Modbus RTU)
+Cảm biến nhiệt độ tủ Rack/Rectifier (Modbus RTU)
+Cảm biến nhiệt độ ngoài trời (Modbus RTU/ 4-20mA, vỏ IP65)
+Cảm biến rò rỉ nước dàn lạnh (Dry Contact → I/O Module)
+Cảm biến khói (Dry Contact → I/O Module + Camera AI)
+Cảm biến từ giám sát trạng thái cửa ra vào (Dry Contact)
+Camera IP nội thất (2 camera: góc phòng + soi máy): góc rộng soi shelter, góc hẹp soi mặt thiết bị.
+Camera IP ngoại vi (4 camera bao phủ chu vi): đặt cố định soi đủ tất cả các góc shelter từ bên ngoài
+Bộ relay / contactor điều khiển: điều hòa, máy hút ẩm, đèn chiếu sáng
+Có thể trạng thái thiết bị qua SNMP từ IPC.
+Bộ giám sát nguồn: đo điện áp lưới, mức ắc-quy
+Thông số kỹ thuật chi tiết cảm biến sử dụng khi thử nghiệm:
+Cảm biến nhiệt độ, đổ ẩm ngoài trời: TITEC KFFT/R-I/S (4-20MA) đo nhiệt độ và độ ẩm, đầu ra 4-20mA, dải nhiệt độ hoạt động -30 ºC tới +70 ºC, dải độ ẩm 0-98%, độ chính xác độ ẩm là 2%, độ chính xác nhiệt độ là 0.3ºK trong dải 5-60 ºC, IP65
+Cảm biến nhiệt độ và độ ẩm trong shelter sử dụng SHR.355.MDDRRB Sense. Dải đo: Độ ẩm 0-100% ; Nhiệt độ 0…50°C, 0…100°C, -30…+70°C, -40…+60°C. Tín hiệu ra: 4-20 mA hoặc modbus.
+Máy tính công nghiệp IPC lựa chọn loại phù hợp đặt được vào tủ điều khiển cùng PLC và các vật tư điều khiển khác tại Shelter. 
+PLC sử dụng dự kiến S7-1200 CPU 1215FC DC/DC/RL Siemens 6ES7215-1HF40-0XB0 cùng 1 bộ mở rộng cổng modbus để đọc cảm biến nhiệt độ độ ẩm. PLC được đặt trong tủ điện cạnh IPC.
+3.2 Lớp xử lý tại shelter (Edge Layer — IPC + PLC)
+PLC Siemens S7-1200:
+Đọc cảm biến qua Modbus RTU (RS485) — nhiệt độ, độ ẩm, I/O module
+Logic điều khiển tự động theo ngưỡng (AC, hút ẩm, đèn)
+Điều khiển relay/contactor thiết bị chấp hành
+Watchdog giám sát kết nối IPC
+Audit log ring buffer (1000 events cuối)
+Giao tiếp với IPC qua Profinet / Ethernet (S7 protocol)
+IPC (Industrial PC):
+HMI local với màn hình cảm ứng
+Chạy Frigate + Google Coral TPU cho AI camera
+Gateway dữ liệu: đọc PLC → forward lên trung tâm qua VPN
+Lưu trữ DB cục bộ (90 ngày sự kiện)
+Lưu trữ video (30 ngày liên tục, 90 ngày clip sự kiện)
+Gửi cảnh báo Telegram/Zalo/Email
+Debian 12 
+Màn hình cảm ứng kết nối hiển thị từ IPC, đặt tại cửa ra vào tại trạm giúp điều khiển và giám sát tại trạm khi cần thiết.
+3.3 Lớp truyền thông (Communication Layer)
+Kết nối giữa IPC tại shelter và trung tâm giám sát qua Internet:
+Primary: Cáp quang
+Secondary: Radio link
+Tertiary (tùy chọn): 4G / LTE
+Tự động failover khi đường primary mất kết nối
+Toàn bộ lưu lượng truyền qua VPN tunnel mã hóa (WireGuard)
+3.4 Lớp giám sát trung tâm (Management Layer)
+Phần mềm và hạ tầng phía trung tâm để người vận hành truy cập từ xa:
+Giao diện web: hiển thị trạng thái shelter theo thời gian thực, truy cập được trên máy tính và trình duyệt di động
+Cơ sở dữ liệu lịch sử (InfluxDB + SQL): lưu thông số vận hành và sự kiện
+Module cảnh báo: gửi thông báo qua Telegram/Zalo/Email khi phát hiện bất thường
+Module báo cáo: xuất báo cáo vận hành theo ngày / tuần / tháng
+3.5 Logic vận hành tổng thể
+3.5.1 Điều hòa — luân phiên + dự phòng
+Bối cảnh: Thiết bị tỏa nhiệt rất lớn. Nếu môi trường vượt quá giới hạn nhiệt độ cho phép (thường > 35°C), thiết bị có thể bị giảm tuổi thọ, hoạt động thiếu ổn định hoặc tắt đột ngột (thermal shutdown).
+Nhu cầu thực tế:
+Tính liên tục: Không thể phụ thuộc vào một máy điều hòa duy nhất. Cần 02 máy chạy luân phiên (ví dụ: máy 1 chạy 12 tiếng 24 độ C, máy 2 chạy 12 tiếng 26 độ C) nhằm cân bằng cường độ làm việc, kéo dài tuổi thọ của thiết bị làm mát.
+Dự phòng (Failsafe): Nếu một máy bị lỗi hoặc nhiệt độ trong trạm tăng quá nhanh, hệ thống phải tự động nhận biết để tăng cường ngay máy còn lại mà không cần sự can thiệp từ con người.
+Giải pháp điều khiển có 2 lựa chọn:
+Dùng khởi động từ bật tắt từ PLC
+Dùng mạch phụ trợ điều khiển nhiệt độ từng điều hoà từ IPC.
+Cơ chế xử lý ví dụ: IPC/PLC S7-1200 tự động luân phiên AC#1/#2 mỗi 24h (ngày chẵn/lẻ). Khi nhiệt độ phòng > 28°C bật AC#1, > 30°C bật cả 2. Nếu 1 máy hỏng (phát hiện qua chênh lệch vent temp < 5°C so với indoor — "mất lạnh"), máy còn lại tự động hạ nhiệt độ. Cảnh báo gửi ngay lập tức.
+3.5.2 Hút ẩm — tự động theo ngưỡng
+Bối cảnh: Ở môi trường khí hậu nhiệt đới gió mùa, độ ẩm cao dễ hỏng thiết bị điện tử, gây hiện tượng đọng sương, oxy hóa bản mạch, rỉ sét và chập điện.
+Nhu cầu thực tế: Cần một hệ thống tự động theo dõi mức độ ẩm không khí trong trạm. Khi độ ẩm vượt ngưỡng an toàn (thường > 65% - 70%), hệ thống phải tự động kích hoạt máy hút ẩm. Khi độ ẩm trở về mức an toàn, hệ thống phải tự tắt để tiết kiệm điện.
+Giải pháp điều khiển: bật tắt bằng PLC qua khởi động từ để bật tắt máy hút ẩm.
+Cơ chế điều khiển: PLC đọc độ ẩm từ cảm biến nhiệt độ, độ ẩm (Modbus RTU). Ngưỡng ON > 75% RH, ngưỡng OFF < 60% RH. Có thể tùy chỉnh qua giao diện Admin từ IPC.
+3.5.3 Đèn — tự động theo cửa
+Bối cảnh: Trạm thường đóng kín, thiếu ánh sáng tự nhiên. Việc kỹ thuật viên mở cửa vào trạm (đặc biệt vào ban đêm hoặc trong tình huống khẩn cấp cần quan sát thêm) cần ánh sáng ngay lập tức.
+Nhu cầu thực tế:
+Tiện lợi & An toàn: Hệ thống tự động bật đèn khi phát hiện cửa mở (tương tự cửa tủ lạnh), hỗ trợ nhân sự có đủ ánh sáng thao tác ngay.
+Tiết kiệm: Đảm bảo đèn sẽ tự động tắt sau một khoảng thời gian, hoặc tắt ngay khi cửa đóng lại, tránh tình trạng nhân viên quên tắt đèn.
+Cơ chế xử lý: PLC nhận tín hiệu cửa mở (DI) → bật đèn ngay. Timer 5 phút tự động tắt sau khi cửa đóng. Đèn cũng có thể bật/tắt thủ công từ màn hình tại trạm (Admin/Technician) và từ công tắc 3-vị trí trên tủ.
+3.5.4 Cửa — phát hiện xâm nhập + quên đóng
+Bối cảnh: Trạm thường đặt ở vị trí xa khu dân cư.
+Nhu cầu thực tế:
+Cần giám sát trạng thái vật lý của cửa (đóng/mở).
+Nhận diện được các tình huống "bất thường": Cửa bị mở ngoài khung giờ bảo trì quy định, mở cửa nhưng không có phiếu công tác, hoặc cửa mở quá lâu (lỗi quên đóng cửa).
+Cơ chế xử lý: Reed Switch (công tắc từ) gắn trên khung cửa, nối dây trực tiếp vào I/O module PLC. PLC phát hiện ngay khi cửa thay đổi trạng thái. IPC so sánh với lịch trình (mặc định 07:00-17:00). Cửa mở bất thường → Cảnh báo + trigger camera ghi hình. Cửa mở quá 5 phút → cảnh báo "quên đóng cửa".
+3.5.5 Camera — 4 hướng + xác thực bằng AI
+Bối cảnh: Xác định được "Ai đang ở đó?" và "Họ đang làm gì?".
+Nhu cầu thực tế:
+Bao quát không gian: Cần ít nhất 4 hướng nhìn: Camera cổng chính, Camera khu vực mặt sau và 2 mặt cạnh, Ngoài ra bên trong có Camera cửa phòng máy, và Camera quét thiết bị (Tủ Rack/Tủ Nguồn) bên trong. Tất cả các camera được căn chỉnh cố định góc khi triển khai để phù hợp mục đích giám sát.
+Kiểm chứng trực quan: Khi có sự kiện mở cửa hoặc phát hiện chuyển động, camera giúp trung tâm xác nhận ngay đó là nhân viên hay người lạ xâm nhập. Nếu có sự cố (VD: báo khói), hình ảnh thực tế sẽ giúp loại trừ tình huống báo động giả.
+Cơ chế xử lý: 6 camera IP PoE (2 nội thất + 4 ngoại vi) kết nối qua PoE Switch về IPC. Trên IPC cài các nền tảng xử lý ảnh như Frigate + Google Coral TPU chạy AI phát hiện người, khói, lửa trên luồng RTSP sub-stream. Khi phát hiện sự kiện → chụp ảnh + clip → gửi qua Telegram/Zalo kèm ảnh.
+3.5.6 Nguồn — AC fail → ắc-quy → cảnh báo runtime
+Bối cảnh: Khi mất lưới điện, trạm duy trì bằng ắc quy (UPS) cho đến khi ắc quy cạn kiệt.
+Nhu cầu thực tế:
+Hệ thống phải lập tức báo động trạng thái Mất Điện Lưới (AC Fail) để trung tâm điều động máy phát điện.
+Quan trọng hơn, phải theo dõi được trạng thái của ắc quy: Dung lượng còn lại (SOC %), điện áp bình (V) giảm đến mức nào. Dựa vào đó, trung tâm biết được trạm sẽ "sập" hoàn toàn sau bao nhiêu phút để ưu tiên xử lý.
+Cơ chế xử lý: Relay trung gian giám sát điện lưới AC (qua DI hoặc modbus) → PLC phát hiện mất điện ngay. Module đo AC (Modbus) đọc điện áp/dòng lưới. PLC AI module đọc điện áp ắc-quy, dòng nạp/xả, nhiệt độ ắc-quy. PLC tính SOC và runtime còn lại. IPC hiển thị trên HMI + gửi cảnh báo theo cấp độ.
+3.5.7 Thiết bị — health check + auto reset
+Bối cảnh: Thiết bị mạng (như Router, Switch) hoặc máy chủ điều khiển có thể bị "treo" do chạy lâu ngày hoặc lỗi phần mềm.
+Nhu cầu thực tế: Hệ thống phải liên tục "kiểm tra sức khỏe" cho các thiết bị này. Nếu một Router bị mất kết nối mạng nội bộ (mất Ping), hệ thống có thể chủ động ra lệnh "reset cứng" (ngắt và cấp lại nguồn) thông qua bộ khởi động từ, giúp thiết bị hoạt động trở lại mà không cần cử người xuống tận nơi.
+Cơ chế xử lý: IPC thực hiện ping health check đến Router, Switch, các thiết bị mạng theo chu kỳ 60s. Nếu mất ping > 3 lần liên tiếp → IPC gửi lệnh qua PLC để kích relay ngắt nguồn thiết bị đó trong 10s, sau đó cấp lại (power cycle). Ghi log đầy đủ.
+3.5.8 Điều khiển từ xa — dashboard + cảnh báo mobile
+Bối cảnh: Mục đích tối thượng của "không người trực" là mọi thao tác quản lý phải có thể thực hiện từ bất kỳ đâu.
+Nhu cầu thực tế:
+"Bảng điều khiển (Dashboard)" gom mọi thông số trên vào một màn hình duy nhất.
+Hệ thống phải tự động gửi thông báo trực tiếp đến điện thoại (qua ứng dụng, tin nhắn) ngay khi có sự cố, giúp cán bộ đưa ra quyết định xử lý nhanh chóng mà không cần túc trực liên tục trước màn hình giám sát.
+Cơ chế xử lý: phần mềm lõi trên IPC làm nền tảng HMI/Giám sát. Truy cập qua Web browser (desktop + mobile). Telegram Bot / Zalo API gửi cảnh báo kèm ảnh snapshot từ camera. Phân quyền 3 cấp: Viewer (xem), Technician (xem + bảo trì), Admin (toàn quyền điều khiển).
+4. Đặc tả chức năng chi tiết
+4.1 Giám sát môi trường
+4.1.1 Danh sách cảm biến và thiết bị
+ID
+Thông số
+Cảm biến / Module
+Giao thức
+Slave ID
+Địa chỉ Modbus
+TT01
+Nhiệt độ phòng + Độ ẩm (Indoor)
+SHR.355.MDDRRB Sense
+Modbus RTU
+1
+40001 (Temp), 40002 (Humi)
+TT02
+Nhiệt độ cửa gió AC#1
+SHR.355.MDDRRB Sense
+Modbus RTU
+2
+40001
+TT03
+Nhiệt độ cửa gió AC#2
+SHR.355.MDDRRB Sense
+Modbus RTU
+3
+40001
+TT04
+Nhiệt độ tủ Rack/Rectifier
+SHR.355.MDDRRB Sense
+Modbus RTU
+TT05
+Nhiệt độ ngoài trời (Outdoor)
+TITEC KFFT/R-I/S
+4-20 mA
+AI0
+WL01
+Rò rỉ nước dàn lạnh
+Honeywell WLR-KIT (cáp phát hiện)
+Dry Contact → ADAM-4055
+10
+DI0
+SM01
+Khói/Cháy
+Honeywell FAA-ST (dry contact)
+Dry Contact → ADAM-4055
+10
+DI1
+DR01
+Trạng thái cửa chính
+Cảm biến từ (Reed Switch)
+Dry Contact → ADAM-4055
+10
+DI2
+4.1.2 Giao thức truyền thông
+Modbus RTU (RS485) là giao thức ưu tiên tuyệt đối cho tất cả cảm biến môi trường
+Chống nhiễu cực tốt trong môi trường công nghiệp
+Khoảng cách dây lên đến hàng chục mét
+Tốc độ: 9600 baud, 8N1
+Tất cả cảm biến trên 1 bus RS485 duy nhất đấu về PLC S7-1200 qua CB 1241 (RS485 module)
+Đối với cảm biến nhiệt độ, độ ẩm ngoài trời, sử dụng cảm biến 4-20mA sẵn có của phòng. 
+4.1.3 Sơ đồ đấu nối phần cứng
+4.1.4 Ngưỡng điều khiển tự động (PLC logic)
+Thông số
+Ngưỡng cảnh báo
+Ngưỡng hành động tự động
+Ghi chú
+Indoor Temp
+> 30°C hoặc < 10°C
+> 28°C → giảm AC#1
+Có thể tùy chỉnh qua Admin với 3 cấp mật khẩu
+> 30°C (AC#1 vẫn > 28°C) → Bật AC#2
+Cascade mode
+< 18°C → tăng AC#1, nếu vẫn < 18°C → tăng AC#2
+Chống quá lạnh
+AC#1 Vent Temp
+Chênh lệch < 5°C so với Indoor
+→ Cảnh báo "AC#1 mất lạnh"
+Phát hiện hỏng máy nén sớm
+AC#2 Vent Temp
+Chênh lệch < 5°C so với Indoor
+→ Cảnh báo "AC#2 mất lạnh"
+Humidity
+> 80% RH
+> 75% RH → Bật hút ẩm
+Tránh ngưng tụ
+< 60% RH → Tắt hút ẩm
+Water Leak
+DI0 = HIGH
+→ Cảnh báo Critical + tắt AC tương ứng
+Chống ngập
+Smoke (cảm biến)
+DI1 = HIGH
+→ Cảnh báo Critical + tắt tất cả AC + kích buzzer
+Chống cháy lan
+Smoke (Camera AI)
+Frigate detect
+→ Cảnh báo Critical (xác nhận chéo với cảm biến)
+Xác nhận sau 5s
+Outdoor Temp
+Tham chiếu
+Điều chỉnh ngưỡng bật/tắt AC theo nhiệt độ ngoài trời
+Tiết kiệm năng lượng
+4.1.5 Polling & Real-time
+Chu kỳ
+Hành động
+Ghi chú
+5 giây
+PLC đọc toàn bộ Modbus slaves (1→5, 10)
+Modbus RTU 9600 baud, 8N1
+1 giây
+PLC cập nhật trạng thái DO (điều khiển)
+Theo logic ngưỡng
+2 giây
+IPC poll PLC (S7 read)
+Lấy toàn bộ thông số
+30 giây
+IPC ghi log xuống DB cục bộ
+SQLite
+60 giây
+IPC push dữ liệu lên trung tâm
+Qua VPN, nếu online
+Ngay lập tức
+IPC gửi cảnh báo khi nhận sự kiện khẩn
+Smoke, Water Leak, Door
+4.2 Điều khiển thiết bị phụ trợ
+4.2.1 Sơ đồ đấu nối điều khiển (dự kiến)
+4.2.2 Chi tiết từng thiết bị
+Thiết bị
+PLC DO
+Công tắc 3-vị trí
+Feedback (DI)
+Điều khiển từ HMI
+AC#1
+DO0
+AUTO/OFF/MANUAL
+DI3: vị trí switch, DI10: contactor feedback
+Chỉ Admin, qua 3 cấp mật khẩu
+AC#2
+DO1
+AUTO/OFF/MANUAL
+DI4: vị trí switch, DI11: contactor feedback
+Chỉ Admin, qua 3 cấp mật khẩu
+Hút ẩm
+DO2
+AUTO/OFF/MANUAL
+DI5: vị trí switch, DI12: contactor feedback
+Admin hoặc Technician
+Đèn
+DO3
+AUTO/OFF/MANUAL
+DI6: vị trí switch, DI13: contactor feedback
+Admin hoặc Technician
+Điều hoà có thể chỉnh theo nhiệt độ bằng điều khiển hồng ngoại, logic điều khiển khi này có thể thay đổi trên IPC.
+4.2.3 Công tắc 3-vị trí
+Vị trí
+DI đọc được
+Hành vi
+AUTO
+DI = 0 (NC)
+PLC điều khiển theo logic ngưỡng. IPC/HMI có thể ghi đè nếu Admin đăng nhập
+OFF
+DI = 1 (NO)
+Cắt nguồn contactor. PLC không điều khiển được. Bảo trì an toàn
+MANUAL
+DI = 2 (NO)
+Bypass PLC, cấp nguồn trực tiếp từ công tắc cứng đến contactor. Dùng khi PLC/IPC sập
+4.2.4 Cascade + Luân phiên cho 2 điều hòa nếu không remote tăng giảm nhiệt độ được
+Nhiệt độ tăng:
+  28°C → 29°C: Chỉ AC#1 hoạt động
+  29°C → 30°C: AC#1 + AC#2 (cascade)
+  > 30°C: Cảnh báo quá nhiệt
+Nhiệt độ giảm:
+  < 20°C: Tắt AC#2 (nếu đang chạy)
+  < 18°C: Tắt AC#1
+  < 16°C: Cảnh báo quá lạnh
+Luân phiên (Auto swap mỗi 24h):
+  Ngày chẵn: AC#1 chính → AC#2 dự phòng
+  Ngày lẻ: AC#2 chính → AC#1 dự phòng
+  → Đều mòn thiết bị, phát hiện hỏng sớm
+4.2.5 Cơ chế bảo vệ 3 cấp mật khẩu cho điều hòa
+Mật khẩu (hash) lưu trong PLC DB để không mất khi IPC reboot.
+Cấp
+Vai trò
+Quyền với điều hòa
+Viewer
+Giám sát viên trực ca
+Chỉ xem dashboard: nhiệt độ, trạng thái ON/OFF, cảnh báo
+Technician
+Kỹ thuật viên hiện trường
+Xem chi tiết + lịch sử + biểu đồ xu hướng. KHÔNG được điều khiển
+Admin
+Quản trị viên hệ thống
+Toàn quyền: bật/tắt AC, thay đổi ngưỡng, cấu hình logic
+Luồng điều khiển (Admin):
+IPC (User đăng nhập Admin)
+  → Click "Bật AC#1"
+  → HA gửi yêu cầu + user token + timestamp đến PLC qua S7
+  → PLC kiểm tra token hợp lệ
+  → PLC ghi audit log: [timestamp] [user] [action] [old → new]
+  → PLC kích DO → relay → contactor → AC chạy
+  → IPC đọc feedback → hiển thị lên HMI
+Ngoại lệ: IPC + PLC đều sập → công tắc cứng MANUAL bypass. Remote IR điều khiển trực tiếp AC → hệ thống ghi nhận trạng thái thay đổi nếu PLC còn sống.
+4.2.6 Chế đội bảo trì
+Mục
+Mô tả
+Kích hoạt bởi
+Technician (cấp 2) trở lên, qua HMI hoặc công tắc cứng
+Thời gian tối đa
+Mặc định 4 giờ, tự động thoát về AUTO sau đó. Admin có thể gia hạn
+Timer countdown
+Hiển thị trên HMI: "Maintenance: 03:45:12 remaining"
+Khi Maintenance Mode ON:
+Hành vi
+Chi tiết
+Logic tự động (ngưỡng)
+Tạm dừng. AC, hút ẩm không tự bật/tắt theo nhiệt
+Điều khiển thủ công từ HMI
+Được phép — Technician có thể bật/tắt từng thiết bị để test
+Công tắc 3-vị trí
+Vẫn ưu tiên cao nhất (OFF cắt điện, MANUAL bypass)
+Cảnh báo
+Chỉ Critical (khói, cháy, ngập nước) vẫn hoạt động. Cảnh báo nhiệt/ẩm hạ xuống Info
+Audit log
+Ghi rõ mọi thao tác với tag [MAINT]
+HMI banner
+Thanh cảnh báo đỏ: "⚠️ BẢO TRÌ — Kết thúc sau 03:45:12"
+4.2.7 Bộ đếm vận hành
+Counter
+Mô tả
+Reset
+AC#1 Runtime
+Tổng giờ chạy, nhiệt độ chạy 
+Khi bảo trì định kỳ
+AC#2 Runtime
+Tổng giờ chạy, nhiệt độ chạy
+Khi bảo trì định kỳ
+AC#1 Start Count
+Số lần khởi động
+Không reset
+AC#2 Start Count
+Số lần khởi động
+Không reset
+Cảnh báo bảo trì sau mỗi N giờ runtime (default 500h).
+4.3 Giám sát an ninh và cửa ra vào
+4.3.1 Danh sách thiết bị
+ID
+Thiết bị
+Model gợi ý
+Kết nối
+Ghi chú
+DR01
+Công tắc từ (Reed Switch)
+Cảm biến từ công nghiệp dạng ống luồn dây
+Dry Contact → ADAM-4055 DI2
+NC contact, mở cửa → tiếp điểm hở
+CAM01
+Camera nội thất — góc phòng
+Camera IP PoE H.265 2MP-4MP
+PoE Switch → IPC (Frigate)
+Quan sát toàn cảnh, hướng cửa
+CAM02
+Camera nội thất — soi máy
+Camera IP PoE H.265 2MP
+PoE Switch → IPC (Frigate)
+Quan sát mặt tủ ADS-B/DME/VOR
+CAM03-06
+Camera ngoại vi (4 cái)
+Camera IP PoE H.265 4MP IR
+PoE Switch → IPC (Frigate)
+Bao phủ chu vi shelter
+AI01
+Google Coral TPU
+Coral M.2 hoặc USB Accelerator
+USB/PCIe → IPC
+Tăng tốc inference Frigate
+4.3.2 Sơ đồ đấu nối
+4.3.3 Luồng sự kiện cửa
+Bình thường: Reed Switch = CLOSED → "CỬA ĐÓNG"
+CỬA MỞ:
+  Reed Switch = OPEN
+  → PLC phát hiện ngay → ghi log PLC DB
+  → IPC đọc từ PLC → trigger:
+      1. Frigate ghi hình sự kiện CAM01 + CAM02
+      2. Ghi log SQLite: timestamp, "DOOR_OPEN"
+      3. Gửi cảnh báo lên trung tâm
+      4. Bắt đầu đếm "Door Open Duration"
+CỬA ĐÓNG:
+  Reed Switch = CLOSED
+  → IPC tính Duration
+  → Nếu > Threshold (5 phút) → cảnh báo "CỬA MỞ QUÁ LÂU"
+  → Kết thúc ghi hình, lưu video clip
+  → Ghi log
+KIỂM TRA LỊCH TRÌNH:
+  IPC so timestamp mở cửa với lịch (07:00 - 17:00)
+  → Nếu ngoài giờ → Critical "XÂM NHẬP NGOÀI GIỜ"
+4.3.4 Xử lý camera với Frigate + Google Coral TPU
+Cấu hình
+Giá trị
+Nền tảng
+Debian 12 + Docker
+Phần mềm NVR
+Frigate
+AI Accelerator
+Google Coral TPU USB
+Model
+yolov8n-320 (person, car, fire, smoke)
+Detection zones
+Khung cửa, lối vào, mặt tủ thiết bị
+Ghi hình liên tục
+CAM03-06 (ngoại vi) 24/7
+Ghi hình sự kiện
+CAM01-02 theo trigger (cửa mở, motion)
+4.3.5 Lưu trữ video
+Nội dung
+Nơi lưu
+Thời gian
+Dung lượng ước tính
+Ghi hình liên tục (CAM03-06)
+SSD SATA 1-2TB
+≥ 30 ngày
+~1-2 TB (H.265, 4 cam, 4MP)
+Clip sự kiện (CAM01-02)
+SSD SATA
+90 ngày
+~200 GB
+Snapshot AI
+SSD + Telegram
+90 ngày
+~5 GB
+4.3.6 Bảng cảnh báo an ninh
+Sự kiện
+Mức
+Kênh
+Điều kiện
+Cửa mở trong giờ
+Info
+SCADA log
+Mở trong 07:00-17:00
+Cửa mở ngoài giờ
+Critical
+Telegram/Zalo/Email + ảnh
+Mở ngoài 07:00-17:00
+Cửa mở quá 5 phút
+High
+Telegram/Zalo/Email
+Chưa đóng sau 5 phút
+Phát hiện người (AI)
+High
+Telegram/Zalo/Email + snapshot
+Frigate detect person ngoài giờ
+Mất tín hiệu camera
+Medium
+Email
+RTSP stream timeout > 30s
+Mất Coral TPU
+Medium
+Email
+TPU không phản hồi > 60s
+4.4 Nền tảng IPC
+4.4.1 Vai trò của IPC trong hệ thống
+Chức năng
+Mô tả
+HMI Local
+Giao diện cảm ứng tại trạm — dashboard, điều khiển, lịch sử
+NVR + AI Camera
+Chạy Frigate + Google Coral TPU — xử lý 4-8 camera
+Gateway dữ liệu
+Đọc dữ liệu từ PLC (S7), forward lên trung tâm qua VPN
+Cảnh báo
+Gửi Telegram/Zalo/Email kèm ảnh snapshot
+Lưu trữ cục bộ
+DB sự kiện 90 ngày, video 30 ngày
+4.4.2 Cấu hình phần cứng IPC đề xuất (BOM)
+Linh kiện
+Thông số
+Lý do
+Dạng
+IPC Fanless (không quạt)
+Chống bụi, tản nhiệt vỏ nhôm, 24/7
+CPU
+Intel Core i5-1135G7 trở lên
+QuickSync cho H.265 decode
+RAM
+16GB DDR4 (Dual Channel)
+HA ~2-4GB + Frigate 8 cam ~4-8GB
+Ổ OS + DB
+NVMe 256GB-512GB Industrial (TBW cao)
+HA database ghi liên tục
+Ổ Video
+SSD SATA 1TB-2TB
+Lưu video 24/7 từ 4-8 cam
+AI Accelerator
+Google Coral TPU (M.2 hoặc USB)
+Bắt buộc nếu >4 cam Frigate
+Cổng mạng
+2 x Gigabit LAN
+LAN1: mạng nội bộ, LAN2: VPN/Internet
+4.4.3 Yêu cầu IPC cho môi trường trạm
+Yêu cầu
+Thông số
+Dải nhiệt độ hoạt động
+0°C đến 60°C (khi hỏng điều hòa)
+Điện áp đầu vào
+DC 9V-36V (đấu trực tiếp ắc-quy/rectifier)
+Auto Power On
+BIOS hỗ trợ tự bật máy khi có điện trở lại
+Hệ điều hành
+Debian 12 (Bookworm) — Golden Image qua Clonezilla
+4.4.4 Nền tảng phần mềm 
+4.4.5 Quy trình phát triển phầm mềm
+Bước
+Mô tả
+1. Lab Build
+Debian 12 Netinstall tối giản trên IPC mẫu → Cài Docker + HA + Frigate + cấu hình UFW, WireGuard, SSH
+2. Clone Image
+Clonezilla disk-to-image → lưu lên NAS
+3. Deploy
+Boot Clonezilla → image-to-disk → 15 phút
+4. Cá nhân hóa
+Sửa file cấu hình (IP, SHELTER_ID, VPN key)
+4.5 Giám sát nguồn điện và ắc-quy
+4.5.1 Danh sách thông số giám sát
+ID
+Thông số
+Cảm biến / Module
+Giao thức
+Ghi chú
+PW01
+Điện lưới AC (có/không)
+Relay trung gian → Dry Contact → ADAM-4055 DI10
+DI
+Phát hiện mất điện ngay
+PW02
+Điện áp lưới AC (V)
+PT → Module đo AC (SMD-AD366)
+Modbus RTU (Slave 20)
+Đo 0-300VAC
+PW03
+Dòng điện lưới AC (A)
+CT → Module đo AC
+Modbus RTU (Slave 20)
+Đo tải tổng shelter
+PW04
+Rectifier #1 status
+Dry Contact (ALARM) → ADAM-4055 DI11
+DI
+Fault/Cooling fan/Input fail
+PW05
+Rectifier #1 điện áp DC
+Analog 0-10V → PLC SM1231 AI
+Analog
+Đo 0-60VDC
+PW06
+Rectifier #2 status
+Dry Contact → ADAM-4055 DI12
+DI
+Dự phòng
+PW07
+Ắc-quy string #1 voltage
+Analog → PLC AI
+Analog
+String 48VDC
+PW08
+Ắc-quy string #2 voltage
+Analog → PLC AI
+Analog
+String dự phòng
+PW09
+Ắc-quy charge/discharge current
+Shunt + DC CT → PLC AI
+Analog
+Dương: nạp; Âm: xả
+PW10
+Nhiệt độ ắc-quy
+DS18B20 / PT100 → PLC AI
+Analog
+Phát hiện quá nhiệt khi sạc
+4.5.2 Ngưỡng cảnh báo & hành động
+Sự kiện
+Mức
+Hành động
+Mất điện lưới (DI10=1)
+Critical
+Telegram/Zalo/Email ngay. Tính runtime ắc-quy
+Điện áp lưới < 180VAC
+High
+Cảnh báo "Lưới yếu"
+Rectifier fault (DI11=1)
+Critical
+Tự động chuyển Rectifier #2 nếu có
+Điện áp ra Rectifier < 50VDC
+High
+Cảnh báo rectifier suy yếu
+Ắc-quy < 44VDC (cạn kiệt)
+Critical
+Chuẩn bị graceful shutdown IPC
+Ắc-quy < 47VDC (~30%)
+High
+Gửi cảnh báo + runtime ước tính
+Nhiệt độ ắc-quy > 45°C
+High
+Quá nhiệt khi sạc
+Dòng xả bất thường
+High
+Phát hiện tải bất thường
+4.5.3 Tính toán runtime dự phòng
+PLC thực hiện mỗi 60 giây:
+  1. Đo V_battery, I_discharge
+  2. Tính SOC (State of Charge) từ V_battery + bù nhiệt độ
+  3. runtime_remain = (SOC × Ah_rated) / I_discharge
+  4. Ghi DB + gửi lên HA dashboard
+4.5.4 Luồng mất điện toàn bộ
+Mất điện lưới → DI10=1
+  → PLC phát hiện → ghi log → IPC gửi SMS/cảnh báo
+  → HMI banner đỏ: "⚠ CHẠY ẮC-QUY — Còn X phút"
+Ắc-quy < 30%: Gửi cảnh báo High
+Ắc-quy < 10%: IPC graceful shutdown (Frigate → HA → sync DB → shutdown)
+Điện có lại: BIOS auto power on → Docker restart → mọi thứ hồi phục
+4.5.5 Sơ đồ cấp nguồn tổng thể
+Điện lưới AC → Rectifier → DC Bus (48VDC)
+                             ├── IPC (DC 9-36V — đấu trực tiếp)
+                             ├── PoE Switch (48VDC)
+                             ├── PLC S7-1200 (24VDC stepdown)
+                             └── Ắc-quy dự phòng
+Khi mất lưới: Ắc-quy → DC Bus → IPC + Switch + PLC chạy tiếp
+4.6 Hệ thống cảnh báo
+4.6.1 Phân loại cảnh báo
+Mức
+Màu
+Điều kiện
+Critical
+🔴 Đỏ
+Mất điện lưới, mở cửa ngoài giờ, khói/cháy, ngập nước, rectifier fault
+High
+🟠 Cam
+Nhiệt độ > ngưỡng, ắc-quy < 30%, thiết bị fault, mất camera
+Medium
+🟡 Vàng
+Mất Internet > 10 phút, độ ẩm vượt ngưỡng, nhiệt độ ắc-quy cao
+Info
+🔵 Xanh
+Cửa mở trong giờ, thay đổi trạng thái thiết bị
+4.6.2 Kênh gửi & Tần suất
+Mức
+Telegram
+Zalo
+Email
+HMI banner
+SMS
+Log DB
+Lặp lại
+Critical
+✓ Kèm ảnh/video
+✓ Kèm ảnh
+✓
+✓ Đỏ nhấp nháy
+Tùy chọn
+✓
+Mỗi 5 phút đến khi ack
+High
+✓ Kèm ảnh
+✓ Kèm ảnh
+✓
+✓ Cam cố định
+Tùy chọn
+✓
+Mỗi 15 phút đến khi ack
+Medium
+✓ Text
+✓ Text
+✓
+🟡 Vàng
+✗
+✓
+1 lần
+Info
+✗
+✗
+✗
+🔵 Xanh
+✗
+✓
+1 lần
+4.6.3 Luồng xử lý cảnh báo
+Sự kiện phát sinh (PLC / Frigate)
+  → MQTT: shelter/{id}/alert/{type}
+  → HA nhận → kiểm tra mức
+  Critical/High:
+    → Frigate chụp snapshot camera liên quan
+    → Telegram: text + ảnh
+    → Zalo: text + ảnh (nếu tích hợp Zalo API)
+    → Email: text + ảnh
+    → HMI banner
+    → Chờ Ack → nếu không ack sau N phút → gửi lại
+  Loại ảnh đính kèm theo sự kiện:
+    Mở cửa       → Snapshot CAM01 (hướng cửa)
+    Phát hiện    → Snapshot cam phát hiện + bounding box
+    người
+    Khói/Lửa     → Snapshot CAM phát hiện (AI)
+    Ngập nước    → Snapshot khu vực dàn lạnh
+    Nhiệt độ cao → Biểu đồ xu hướng 1 giờ (HA render)
+  Khi Ack (Telegram nút bấm / HMI):
+    → Ghi log: timestamp, user, channel, ack_time
+    → Dừng gửi lặp lại
+    → Update "Đã xác nhận - <user>"
+4.6.4 Telegram Bot
+Bot @ShelterBot:
+  → Mỗi shelter 1 group (hoặc 1 group chung)
+  → Nút inline: /ack, /status, /snapshot <cam>
+Mẫu tin nhắn:
+  ⚠️ [CRITICAL] MỞ CỬA NGOÀI GIỜ
+  Shelter: XYZ-01
+  Thời gian: 2026-05-15 14:23:05
+  Cửa đang mở (5 phút 23 giây)
+  Nhiệt độ phòng: 26.3°C
+  [ẢNH SNAPSHOT]
+  ─────────────────────
+  [✅ Xác nhận] [📷 Xem thêm] [📊 Dashboard]
+4.7 Giao diện điều khiển từ xa
+4.7.1 Kiến trúc giao diện
+Người dùng
+  ├── Web Browser (Desktop + Tablet) → HA Lovelace
+  └── Mobile → Telegram / Zalo (cảnh báo + ack)
+                    │
+               VPN / Internet
+                    │
+              Home Assistant
+              (Dashboard + Automation + Integrations)
+                    │
+                    ├── PLC S7-1200 (S7 protocol)
+                    └── Frigate (Camera + AI)
+4.7.2 Các trang giao diện chính
+Trang
+Mô tả
+Truy cập
+Dashboard tổng quan
+Bản đồ tất cả shelter, trạng thái từng trạm
+Viewer+
+Chi tiết 1 shelter
+Thông số realtime: nhiệt, ẩm, nguồn, ắc-quy, cửa
+Viewer+
+Điều khiển thiết bị
+AC#1/#2, hút ẩm, đèn — nút bật/tắt
+Admin
+Camera
+Live view + playback
+Technician+
+Lịch sử & biểu đồ
+Xu hướng theo ngày/tuần/tháng
+Technician+
+Cảnh báo
+Danh sách + filter + ack
+Viewer+
+Cấu hình
+Ngưỡng, thông số, user
+Admin
+Báo cáo
+Xuất PDF/Excel
+Technician+
+4.7.3 Dashboard chi tiết 1 shelter — Layout
+4.7.4 Phân quyền trên giao diện
+Trang
+Viewer
+Technician
+Admin
+Dashboard tổng quan
+✓ Xem
+✓ Xem
+✓ Xem
+Chi tiết shelter
+✓ Xem
+✓ Xem
+✓ Xem
+Điều khiển AC
+✗
+✗
+✓ Bật/Tắt
+Điều khiển hút ẩm
+✗
+✓
+✓
+Điều khiển đèn
+✗
+✓
+✓
+Camera live/playback
+✗
+✓
+✓
+Lịch sử & biểu đồ
+✗
+✓
+✓
+Cảnh báo ack
+✓
+✓
+✓
+Cấu hình ngưỡng
+✗
+✗
+✓
+User management
+✗
+✗
+✓
+Maintenance mode
+✗
+✓ Kích hoạt
+✓ Kích hoạt
+Báo cáo xuất
+✗
+✓
+✓
+4.7.5 Thiết bị truy cập
+Thiết bị
+Màn hình
+Giao diện
+IPC Touchscreen tại trạm
+10-15" cảm ứng
+HA Lovelace (Kiosk mode)
+Laptop/PC kỹ thuật viên
+Desktop
+HA Lovelace Web
+Điện thoại
+6-7"
+Telegram / Zalo / HA Mobile App
+4.8 Lưu trữ lịch sử
+4.8.1 Kiến trúc lưu trữ — 2 lớp (Local → Center)
+TẠI SHELTER (Local)
+  PLC DB Ring Buffer (1000 events cuối)
+    → Event log, control audit, alarm history
+    → Mất IPC vẫn có log
+  IPC Storage:
+    NVMe 256GB (OS + DB)
+      → HA SQLite config (7 ngày local)
+    SSD SATA 1-2TB
+      → Video 24/7
+      → Clip sự kiện
+      → Snapshot AI
+                    │
+              Đồng bộ khi có kết nối
+                    ▼
+TRUNG TÂM (Server Center)
+  InfluxDB (Time-series)
+    → Nhiệt độ, độ ẩm, điện áp, dòng, ắc-quy SOC
+  SQL/PostgreSQL (Events + Audit)
+    → Cảnh báo, điều khiển, sự kiện, audit log
+  Lưu trữ: 90 ngày
+4.8.2 Dữ liệu lưu trữ tại Shelter
+Loại dữ liệu
+Nơi lưu
+Thời gian
+Định dạng
+Thông số vận hành
+HA SQLite
+7 ngày local
+Time-series
+Sự kiện & cảnh báo
+SQLite
+90 ngày
+Table: events
+Audit log điều khiển
+SQLite
+90 ngày
+Table: audit_log
+Video ghi liên tục
+SSD 1TB
+30 ngày
+H.265 MP4, rotation
+Clip sự kiện
+SSD 1TB
+90 ngày
+H.265 MP4 + JPG
+4.8.3 Cơ chế Rotate tự động
+Loại
+Chính sách
+HA DB (SQLite)
+Purge 7 ngày qua recorder.purge
+Video liên tục
+Frigate xoá cũ khi disk > 80%
+Clip sự kiện
+Cronjob xoá > 90 ngày, hàng ngày 03:00
+Snapshot AI
+Giữ 500 snapshot gần nhất
+4.8.4 Đồng bộ lên trung tâm
+Dữ liệu
+Cơ chế
+Chu kỳ
+Mất kết nối?
+Thông số vận hành
+MQTT → HA center
+60s
+Lưu local, sync sau
+Sự kiện & cảnh báo
+MQTT
+Ngay khi có
+Queue local
+Audit log
+MQTT + batch
+Ngay + 1h batch
+Queue local
+Video clip sự kiện
+rsync/scp
+Batch đêm 02:00
+Bỏ qua
+Snapshot
+Telegram + rsync
+Ngay + batch đêm
+Chỉ mất batch
+4.8.5 Đảm bảo toàn vẹn dữ liệu
+Tình huống
+Cơ chế
+Mất điện đột ngột
+SQLite WAL mode — chống corruption
+Mất kết nối đang đồng bộ
+Queue-based, sync lại khi reconnect
+Ghi đồng thời nhiều nguồn
+Timestamp PLC là nguồn duy nhất (NTP sync)
+5. Phân tích rủi ro và cơ chế dự phòng
+STT
+Rủi ro
+Mức độ
+Cơ chế phát hiện
+Biện pháp dự phòng
+R01
+Mất kết nối Internet
+Cao
+Heartbeat IPC-trung tâm; cảnh báo sau 10 phút
+Tự động failover Radio link → 4G; IPC tiếp tục cục bộ; đồng bộ khi phục hồi
+R02
+Mất điện lưới
+Rất cao
+Giám sát AC input liên tục
+Ắc-quy đủ runtime; cảnh báo ngay; cảnh báo cấp 2 khi < 30%
+R03
+Nhiệt độ vượt ngưỡng
+Cao
+Cảm biến nhiệt cập nhật 30s
+2 điều hòa luân phiên/song song; tự động chuyển khi 1 máy hỏng; escalate nếu không giảm sau 10 phút
+R04
+Hỏng IPC
+Cao
+Watchdog timer; mất heartbeat
+IPC tự động restart; cảnh báo trung tâm; PLC vẫn tự chạy độc lập
+R05
+Hỏng PLC
+Cao
+Watchdog; mất S7 heartbeat
+IPC gửi cảnh báo; công tắc MANUAL bypass cứng cho thiết bị thiết yếu
+R06
+Xâm nhập trái phép
+Cao
+Cảm biến cửa + camera AI
+Cảnh báo tức thời + ảnh; trigger camera ghi hình; log toàn bộ
+R07
+Cháy / khói
+Rất cao
+Cảm biến khói (DI) + Camera AI (xác nhận chéo)
+Cảnh báo Critical gửi ngay; SMS lặp lại 5 phút; tắt AC chống cháy lan
+R08
+Tấn công mạng
+Cao
+Audit log; phát hiện truy cập bất thường
+VPN mã hóa toàn bộ; phân quyền 3 cấp; cách ly mạng giám sát khỏi mạng thiết bị
+R09
+Hỏng ổ cứng IPC
+Trung bình
+Netdata giám sát SMART + dung lượng
+Cảnh báo khi dung lượng < 20%; dữ liệu quan trọng đồng bộ về trung tâm
+Nguyên tắc dự phòng tổng quát:
+IPC + PLC vận hành độc lập — shelter không mất kiểm soát khi mất kết nối trung tâm
+Ba lớp điều khiển: AUTO (PLC) → IPC HMI (thủ công) → Công tắc cứng MANUAL (bypass)
+Dữ liệu luôn lưu cục bộ trước, đồng bộ về trung tâm sau
+Mọi sự cố được ghi log ngay cả khi chưa có người xác nhận

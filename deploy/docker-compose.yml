@@ -1,0 +1,55 @@
+# Smart Shelter Edge Platform — Docker Compose Orchestration
+# Run: docker-compose up -d  to spin up local SCADA infrastructure.
+
+version: '3.8'
+
+services:
+  # 1. MQTT Broker — The central nervous system of the Shelter
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: shelter_mqtt
+    ports:
+      - "1883:1883"
+      - "9001:9001" # WebSockets for direct browser SCADA communication
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+    restart: always
+
+  # 2. Home Assistant — The local SCADA HMI Lovelace UI Kiosk
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: shelter_hmi
+    network_mode: host # Allows automatic discovery of network interfaces
+    volumes:
+      - ./ha_config:/config
+      - /etc/localtime:/etc/localtime:ro
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    restart: always
+
+  # 3. Frigate — Edge NVR with local Video AI Detection
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:stable
+    container_name: shelter_nvr
+    shm_size: "256mb" # Protects SSD wear by writing temp streams to memory (tmpfs)
+    devices:
+      - /dev/bus/usb:/dev/bus/usb # Google Coral USB accelerator
+      # - /dev/dri/renderD128:/dev/dri/renderD128 # Intel hardware acceleration (if CPU supports)
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ./frigate_config:/config
+      - frigate_media:/media/frigate
+    ports:
+      - "5000:5000" # Web UI
+      - "8554:8554" # RTSP feed for remote hub
+      - "1984:1984" # WebRTC high-speed live camera streams
+    environment:
+      - FRIGATE_MQTT_PASSWORD=
+    restart: always
+
+volumes:
+  mosquitto_data:
+  mosquitto_log:
+  frigate_media:

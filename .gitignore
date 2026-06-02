@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+*.jsonl
+
+# Runtime data
+logs/*
+!logs/.gitkeep
+data/*
+!data/.gitkeep
+*.db
+*.db-*
+*.db.bak
+*.sqlite
+*.sqlite3
+
+# Local config
+config/config.local.yaml
+
+# Snapshots
+registers_snapshot.json
+
+# OS
+Thumbs.db
+.DS_Store

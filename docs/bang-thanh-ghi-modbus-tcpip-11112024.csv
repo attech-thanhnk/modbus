@@ -1,0 +1,137 @@
+﻿địa chỉ,tag_id,tên chức năng,ghi chú
+0,ROOM_HUM,CB độ ẩm ngoài trời,giá trị thực = giá trị thanh ghi chia 10
+1,OUTDOOR_HUM,CB độ ẩm trong buồn trộn,giá trị thực = giá trị thanh ghi chia 10
+2,ENV1_HUM,CB độ ẩm trong nhà máy 1,giá trị thực = giá trị thanh ghi chia 10
+3,ENV2_HUM,CB độ ẩm trong nhà máy 2,giá trị thực = giá trị thanh ghi chia 10
+4,ENV3_HUM,CB độ ẩm trong nhà máy 3,giá trị thực = giá trị thanh ghi chia 10
+5,ENV4_HUM,CB độ ẩm trong nhà máy 4,giá trị thực = giá trị thanh ghi chia 10
+6,ENV5_HUM,CB độ ẩm trong nhà máy 5,giá trị thực = giá trị thanh ghi chia 10
+7,ENV6_HUM,CB độ ẩm trong nhà máy 6,giá trị thực = giá trị thanh ghi chia 10
+8,ENV7_HUM,CB độ ẩm trong nhà máy 7,giá trị thực = giá trị thanh ghi chia 10
+9,ENV8_HUM,CB độ ẩm trong nhà máy 8,giá trị thực = giá trị thanh ghi chia 10
+10,ENV9_HUM,CB độ ẩm trong nhà máy 9,giá trị thực = giá trị thanh ghi chia 10
+11,ENV10_HUM,CB độ ẩm trong nhà máy 10,giá trị thực = giá trị thanh ghi chia 10
+12,ROOM_TEMP,CB nhiệt độ ngoài trời,giá trị thực = giá trị thanh ghi chia 10
+13,AC1_VENT_TEMP,CB nhiệt độ trong buồng trộn,giá trị thực = giá trị thanh ghi chia 10
+14,AC2_VENT_TEMP,CB nhiệt độ trong nhà máy 1,giá trị thực = giá trị thanh ghi chia 10
+15,RACK_TEMP,CB nhiệt độ trong nhà máy 2,giá trị thực = giá trị thanh ghi chia 10
+16,OUTDOOR_TEMP,CB nhiệt độ trong nhà máy 3,giá trị thực = giá trị thanh ghi chia 10
+17,ENV4_TEMP,CB nhiệt độ trong nhà máy 4,giá trị thực = giá trị thanh ghi chia 10
+18,ENV5_TEMP,CB nhiệt độ trong nhà máy 5,giá trị thực = giá trị thanh ghi chia 10
+19,ENV6_TEMP,CB nhiệt độ trong nhà máy 6,giá trị thực = giá trị thanh ghi chia 10
+20,ENV7_TEMP,CB nhiệt độ trong nhà máy 7,giá trị thực = giá trị thanh ghi chia 10
+21,ENV8_TEMP,CB nhiệt độ trong nhà máy 8,giá trị thực = giá trị thanh ghi chia 10
+22,ENV9_TEMP,CB nhiệt độ trong nhà máy 9,giá trị thực = giá trị thanh ghi chia 10
+23,ENV10_TEMP,CB nhiệt độ trong nhà máy 10,giá trị thực = giá trị thanh ghi chia 10
+24,,GS TS quạt cấp 1,giá trị thực = giá trị thanh ghi chia 100
+25,,GS  dòng điện quạt cấp 1,giá trị thực = giá trị thanh ghi chia 10
+26,,GS điện áp quạt cấp 1,giá trị thực = giá trị thanh ghi chia 10
+27,,GS công suất quạt cấp 1,giá trị thực = giá trị thanh ghi chia 10
+28,,GS TS quạt cấp 2,giá trị thực = giá trị thanh ghi chia 100
+29,,GS  dòng điện quạt cấp 2,giá trị thực = giá trị thanh ghi chia 10
+30,,GS điện áp quạt cấp 2,giá trị thực = giá trị thanh ghi chia 10
+31,,GS công suất quạt cấp 2,giá trị thực = giá trị thanh ghi chia 10
+32,,GS TS quạt cấp 3,giá trị thực = giá trị thanh ghi chia 100
+33,,GS  dòng điện quạt cấp 3,giá trị thực = giá trị thanh ghi chia 10
+34,,GS điện áp quạt cấp 3,giá trị thực = giá trị thanh ghi chia 10
+35,,GS công suất quạt cấp 3,giá trị thực = giá trị thanh ghi chia 10
+36,,GS TS quạt cấp 4,giá trị thực = giá trị thanh ghi chia 100
+37,,GS  dòng điện quạt cấp 4,giá trị thực = giá trị thanh ghi chia 10
+38,,GS điện áp quạt cấp 4,giá trị thực = giá trị thanh ghi chia 10
+39,,GS công suất quạt cấp 4,giá trị thực = giá trị thanh ghi chia 10
+40,,GS TS quạt cấp 5,giá trị thực = giá trị thanh ghi chia 100
+41,,GS  dòng điện quạt cấp 5,giá trị thực = giá trị thanh ghi chia 10
+42,,GS điện áp quạt cấp 5,giá trị thực = giá trị thanh ghi chia 10
+43,,GS công suất quạt cấp 5,giá trị thực = giá trị thanh ghi chia 10
+44,,GS TS quạt cấp 6,giá trị thực = giá trị thanh ghi chia 100
+45,,GS  dòng điện quạt cấp 6,giá trị thực = giá trị thanh ghi chia 10
+46,,GS điện áp quạt cấp 6,giá trị thực = giá trị thanh ghi chia 10
+47,,GS công suất quạt cấp 6,giá trị thực = giá trị thanh ghi chia 10
+48,,GS TS quạt cấp 7,giá trị thực = giá trị thanh ghi chia 100
+49,,GS  dòng điện quạt cấp 7,giá trị thực = giá trị thanh ghi chia 10
+50,,GS điện áp quạt cấp 7,giá trị thực = giá trị thanh ghi chia 10
+51,,GS công suất quạt cấp 7,giá trị thực = giá trị thanh ghi chia 10
+52,,GS TS quạt cấp 8,giá trị thực = giá trị thanh ghi chia 100
+53,,GS  dòng điện quạt cấp 8,giá trị thực = giá trị thanh ghi chia 10
+54,,GS điện áp quạt cấp 8,giá trị thực = giá trị thanh ghi chia 10
+55,,GS công suất quạt cấp 8,giá trị thực = giá trị thanh ghi chia 10
+56,,GS TS quạt hút 1,giá trị thực = giá trị thanh ghi chia 100
+57,,GS  dòng điện quạt hút 1,giá trị thực = giá trị thanh ghi chia 10
+58,,GS điện áp quạt hút 1,giá trị thực = giá trị thanh ghi chia 10
+59,,GS công suất quạt hút 1,giá trị thực = giá trị thanh ghi chia 10
+60,,GS TS quạt hút 2,giá trị thực = giá trị thanh ghi chia 100
+61,,GS  dòng điện quạt hút 2,giá trị thực = giá trị thanh ghi chia 10
+62,,GS điện áp quạt hút 2,giá trị thực = giá trị thanh ghi chia 10
+63,,GS công suất quạt hút 2,giá trị thực = giá trị thanh ghi chia 10
+64,,GS TS quạt hút 3,giá trị thực = giá trị thanh ghi chia 100
+65,,GS  dòng điện quạt hút 3,giá trị thực = giá trị thanh ghi chia 10
+66,,GS điện áp quạt hút 3,giá trị thực = giá trị thanh ghi chia 10
+67,,GS công suất quạt hút 3,giá trị thực = giá trị thanh ghi chia 10
+68,,GS TS quạt hút 4,giá trị thực = giá trị thanh ghi chia 100
+69,,GS  dòng điện quạt hút 4,giá trị thực = giá trị thanh ghi chia 10
+70,,GS điện áp quạt hút 4,giá trị thực = giá trị thanh ghi chia 10
+71,,GS công suất quạt hút 4,giá trị thực = giá trị thanh ghi chia 10
+72,,GS TS quạt hút 5,giá trị thực = giá trị thanh ghi chia 100
+73,,GS  dòng điện quạt hút 5,giá trị thực = giá trị thanh ghi chia 10
+74,,GS điện áp quạt hút 5,giá trị thực = giá trị thanh ghi chia 10
+75,,GS công suất quạt hút 5,giá trị thực = giá trị thanh ghi chia 10
+76,PUMP1_STATUS,GS Bơm 1(gs dòng tiêu thụ),giá trị thực = giá trị thanh ghi chia 10
+77,,GS Bơm 2(gs dòng tiêu thụ),giá trị thực = giá trị thanh ghi chia 10
+78,,GS Bơm 3(gs dòng tiêu thụ),giá trị thực = giá trị thanh ghi chia 10
+79,,GS cửa chớp lật (in) 1,giá trị thực = giá trị thanh ghi chia 10
+80,,GS cửa chớp lật (in) 2,giá trị thực = giá trị thanh ghi chia 10
+81,,GS cửa chớp lật (in) 3,giá trị thực = giá trị thanh ghi chia 10
+82,,GS cửa chớp lật (in) 4,giá trị thực = giá trị thanh ghi chia 10
+83,,GS cửa chớp lật (in) 5,giá trị thực = giá trị thanh ghi chia 10
+84,,GS cửa chớp lật (in) 6,giá trị thực = giá trị thanh ghi chia 10
+85,AC1_CTRL,DK cửa chớp lật (out) 1,giá trị điều khiển từ 0-100 tương đương 0-10V
+86,AC2_CTRL,DK cửa chớp lật (out) 2,giá trị điều khiển từ 0-100 tương đương 0-10V
+87,,DK cửa chớp lật (out) 3,giá trị điều khiển từ 0-100 tương đương 0-10V
+88,,DK cửa chớp lật (out) 4,giá trị điều khiển từ 0-100 tương đương 0-10V
+89,,DK cửa chớp lật (out) 5,giá trị điều khiển từ 0-100 tương đương 0-10V
+90,,DK cửa chớp lật (out) 6,giá trị điều khiển từ 0-100 tương đương 0-10V
+91,,DK quạt cấp 1 (tần số ),giá trị thanh ghi =  tần số đặt  nhân  100
+92,,DK quạt cấp 2,giá trị thanh ghi =  tần số đặt  nhân  100
+93,,DK quạt cấp 3,giá trị thanh ghi =  tần số đặt  nhân  100
+94,,DK quạt cấp 4,giá trị thanh ghi =  tần số đặt  nhân  100
+95,,DK quạt cấp 5,giá trị thanh ghi =  tần số đặt  nhân  100
+96,,DK quạt cấp 6,giá trị thanh ghi =  tần số đặt  nhân  100
+97,,DK quạt cấp 7,giá trị thanh ghi =  tần số đặt  nhân  100
+98,,DK quạt cấp 8,giá trị thanh ghi =  tần số đặt  nhân  100
+99,,DK quạt hút 1,giá trị thanh ghi =  tần số đặt  nhân  100
+100,,DK quạt hút 2,giá trị thanh ghi =  tần số đặt  nhân  100
+101,,DK quạt hút 3,giá trị thanh ghi =  tần số đặt  nhân  100
+102,,DK quạt hút 4,giá trị thanh ghi =  tần số đặt  nhân  100
+103,,DK quạt hút 5,giá trị thanh ghi =  tần số đặt  nhân  100
+104,PUMP1_CTRL,DK bơm 1,giá trị đk bật/tắt bơm : 1/0
+105,PUMP2_CTRL,DK bơm 2,giá trị đk bật/tắt bơm : 1/0
+106,PUMP3_CTRL,DK bơm 3,giá trị đk bật/tắt bơm : 1/0
+107,AC1_CTRL,on/off quạt cấp 1,giá trị điều khiển bật tắt on/off : 1/0
+108,AC2_CTRL,on/off quạt cấp 2,giá trị điều khiển bật tắt on/off : 1/0
+109,AC3_CTRL,on/off quạt cấp 3,giá trị điều khiển bật tắt on/off : 1/0
+110,AC4_CTRL,on/off quạt cấp 4,giá trị điều khiển bật tắt on/off : 1/0
+111,AC5_CTRL,on/off quạt cấp 5,giá trị điều khiển bật tắt on/off : 1/0
+112,AC6_CTRL,on/off quạt cấp 6,giá trị điều khiển bật tắt on/off : 1/0
+113,AC7_CTRL,on/off quạt cấp 7,giá trị điều khiển bật tắt on/off : 1/0
+114,AC8_CTRL,on/off quạt cấp 8,giá trị điều khiển bật tắt on/off : 1/0
+115,FAN1_CTRL,on/off quạt hút 1,giá trị điều khiển bật tắt on/off : 1/0
+116,FAN2_CTRL,on/off quạt hút 2,giá trị điều khiển bật tắt on/off : 1/0
+117,FAN3_CTRL,on/off quạt hút 3,giá trị điều khiển bật tắt on/off : 1/0
+118,FAN4_CTRL,on/off quạt hút 4,giá trị điều khiển bật tắt on/off : 1/0
+119,FAN5_CTRL,on/off quạt hút 5,giá trị điều khiển bật tắt on/off : 1/0
+120,ROOM_TEMP_SP,ngưỡng thấp độ ẩm khu buồng trộn,giá trị thanh ghi =  độ ẩm đặt  nhân  10
+121,,ngưỡng cao độ ẩm khu buồng trộn ,giá trị thanh ghi =  độ ẩm đặt  nhân  10
+122,,ngưỡng thấp độ ẩm khu máy con 1,giá trị thanh ghi =  độ ẩm đặt  nhân  10
+123,,ngưỡng cao độ ẩm khu máy con 1,giá trị thanh ghi =  độ ẩm đặt  nhân  10
+124,,ngưỡng thấp độ ẩm khu máy con 2,giá trị thanh ghi =  độ ẩm đặt  nhân  10
+125,,ngưỡng cao độ ẩm khu máy con 2,giá trị thanh ghi =  độ ẩm đặt  nhân  10
+126,,ngưỡng thấp độ ẩm khu máy ống,giá trị thanh ghi =  độ ẩm đặt  nhân  10
+127,,ngưỡng cao nhiệt độ khu máy ống,giá trị thanh ghi =  độ ẩm đặt  nhân  10
+128,,ngưỡng thấp nhiệt độ khu buồng trộn,giá trị thanh ghi =  độ ẩm đặt  nhân  10
+129,,ngưỡng cao độ ẩm khu buồng trộn ,giá trị thanh ghi =  độ ẩm đặt  nhân  10
+130,,ngưỡng thấp nhiệt độ khu máy con 1,giá trị thanh ghi =  nhiệt độ đặt  nhân  10
+131,,ngưỡng cao nhiệt độ  khu máy con 1,giá trị thanh ghi =  nhiệt độ đặt  nhân  10
+132,,ngưỡng thấp nhiệt độ khu máy con 2,giá trị thanh ghi =  nhiệt độ đặt  nhân  10
+133,,ngưỡng cao nhiệt độ khu máy con 2,giá trị thanh ghi =  nhiệt độ đặt  nhân  10
+134,,ngưỡng thấp nhiệt độ khu máy ống,giá trị thanh ghi =  nhiệt độ đặt  nhân  10
+135,,ngưỡng cao nhiệt độ khu máy ống,giá trị thanh ghi =  nhiệt độ đặt  nhân  10

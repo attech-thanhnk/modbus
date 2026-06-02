@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+pymodbus
+paho-mqtt
+PyYAML
+requests
+opencv-python
+psycopg2-binary
+pydantic

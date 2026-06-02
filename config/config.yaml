@@ -1,0 +1,85 @@
+host: 192.168.22.195
+port: 502
+web:
+  host: 127.0.0.1
+  port: 8080
+interval: 5
+register_map: docs/bang-thanh-ghi-modbus-tcpip-11112024.csv
+no_db: false
+retention_days: 90
+mqtt:
+  enabled: true
+  host: localhost
+  port: 1883
+  shelter_id: shelter_01
+  username: ''
+  password: ''
+postgres:
+  enabled: false
+  host: localhost
+  port: 5432
+  database: shelter_db
+  user: postgres
+  password: ''
+station_name: Smart Shelter S7-1200
+cameras:
+- id: cam01
+  name: Main door interior (CAM01)
+  rtsp: rtsp://admin:admin@192.168.1.108:554/cam/realmonitor?channel=1&subtype=0
+  motion_enabled: true
+- id: cam02
+  name: Equipment rack (CAM02)
+  rtsp: ''
+  motion_enabled: false
+- id: cam03
+  name: Rectifier and battery (CAM03)
+  rtsp: ''
+  motion_enabled: false
+- id: cam04
+  name: Outdoor AC condenser (CAM04)
+  rtsp: ''
+  motion_enabled: false
+- id: cam05
+  name: East perimeter (CAM05)
+  rtsp: ''
+  motion_enabled: false
+- id: cam06
+  name: West perimeter (CAM06)
+  rtsp: ''
+  motion_enabled: false
+devices:
+  router_ip: 192.168.22.1
+  switch_ip: 192.168.22.2
+  nav_ip: 192.168.22.10
+security:
+  maintenance_start: 07:00
+  maintenance_end: '17:00'
+alerts:
+  telegram:
+    enabled: false
+    token: ''
+    chat_id: ''
+  email:
+    enabled: false
+    recipient: ''
+    smtp_host: smtp.gmail.com:587
+auth:
+  session_secret: change-me-set-SHELTER_AUTH_SECRET
+  session_ttl_seconds: 43200
+  cookie_secure: false
+  allow_legacy_pin: false
+  max_failed_attempts: 5
+  lockout_seconds: 300
+  accounts:
+    viewer:
+      name: Viewer
+      role: viewer
+      password_hash: pbkdf2_sha256$180000$2be3136ddbedaf06712650ab0a25cae1$OdJwu06o4NvXWlpoNYBAkha5PyuLGH-zX2C7LTNm_7E
+    technician:
+      name: Technician
+      role: technician
+      password_hash: pbkdf2_sha256$180000$06fdad88ad63ec7ef7b6b28429edcc78$Kv0hEw1RMYRK9YHIA1EJZ0XcB7LK973NOOMZlHr6nmg
+    admin:
+      name: Admin
+      role: admin
+      password_hash: pbkdf2_sha256$180000$8cd696dbf0e417d17094a47c5b0d663b$rXM61kqteNvvCM6MKD_hchrAO9qvd97Q_nmkk_A6q7I
